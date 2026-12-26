@@ -50,30 +50,36 @@ def _int(s: str) -> int:
 
 def numbers_in(text: str) -> set[Decimal]:
     """Every number written in the text. A longer match hides its parts: 3塊9 gives 3.9 only."""
-    found: set[Decimal] = set()
+    return {value for _, _, value in number_spans(text)}
+
+
+def number_spans(text: str) -> list[tuple[int, int, Decimal]]:
+    """The same numbers with their places, in order: (start, end, value)."""
+    found: list[tuple[int, int, Decimal]] = []
+
+    def keep(m: re.Match, value: Decimal) -> str:
+        found.append((m.start(), m.start() + len(m[0].rstrip(" ,\n\t")), value))
+        return " " * len(m[0])  # same length, so later places stay right
 
     def money(m: re.Match) -> str:
         cents = "5" if m[2] == "半" else f"{_digit(m[2])}{_digit(m[3]) if m[3] else ''}"
-        found.add(Decimal(f"{_int(m[1])}.{cents}"))
-        return " "
+        return keep(m, Decimal(f"{_int(m[1])}.{cents}"))
 
     def arabic(m: re.Match) -> str:
         value = Decimal(m[1].replace(",", ""))
-        found.add(value * MULTIPLIER[m[2].lower()] if m[2] else value)
-        return " "
+        return keep(m, value * MULTIPLIER[m[2].lower()] if m[2] else value)
 
     def chinese(m: re.Match) -> str:
         value = Decimal(_chinese_int(m[1]))
         if m[2]:
             value += Decimal("0." + "".join(str(_digit(c)) for c in m[2]))
-        found.add(value)
-        return " "
+        return keep(m, value)
 
     rest = MONEY.sub(money, text)
-    rest = re.sub(r"[一1]\s*(?=[個支組盒件])", " ", rest)  # "一個" in "一個四塊" means "each"
+    rest = re.sub(r"[一1]\s*(?=[個支組盒件])", lambda m: " " * len(m[0]), rest)  # "一個" in "一個四塊" means "each"
     rest = ARABIC.sub(arabic, rest)
     CHINESE.sub(chinese, rest)
-    return found
+    return sorted(found)
 
 
 ENGLISH = {w: str(i) for i, w in enumerate("a one two three four five six seven eight nine ten".split()) if i} | {"a": "1"}

@@ -8,6 +8,8 @@ The boss writes one sentence, or dictates it on a phone. The agent looks up the 
 
 ![The agent makes a draft](samples/screen-draft-en.png)
 
+The boss also sees **price advice** for internal use only: three prices (easier to win, suggested, more profit), competitor prices and selling psychology tips. A person decides whether to use it.
+
 When something is not clear, it stops and asks:
 
 ![The agent asks a question](samples/screen-ask-en.png)
@@ -15,7 +17,7 @@ When something is not clear, it stops and asks:
 ## What you get
 
 - `quotation.pdf`: the quotation for the customer. It has a DRAFT mark until a person approves it. [See one](samples/quotation-approved.pdf)
-- `check-sheet.xlsx`: an internal file. It shows where each figure came from. [See one](samples/check-sheet.xlsx)
+- `check-sheet.xlsx`: an internal file. It shows where each figure came from, and the price advice. [See one](samples/check-sheet.xlsx)
 
 ## Run it
 
@@ -93,8 +95,31 @@ Every miss was **an extra question**. No needed question was left out:
 Please read these numbers with care:
 
 - **The test set is small, and I improved the program with it.** The fairest check is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10, and also 8 in each of the three separate rounds. The other 2 are expected to get a question, so the table counts them as correct.
-- **Zero wrong quotes is not a guarantee.** The code checks the figures the AI reads. If the AI misses a product, a currency or a request, the code may not notice. That did not cause an error in these rounds. A check for this is the next step.
+- **Zero wrong quotes is not a guarantee.** The code checks the figures the AI reads. It also looks for what the AI may have missed: unused numbers, other currencies, another way of shipping, and orders such as "send it now". I broke the AI's answers on purpose in 8 ways, and each time the system stopped to ask. But this uses fixed word lists. It can miss other wording, such as a product with no number.
+- **The check for missed words was added after the 3 rounds.** Grading the same saved answers again still gives 53, 54 and 53, with no more extra questions. I also adjusted the check with these 56 messages, so new messages may get more questions.
 - **The live API connection is not tested.** The answers come from a real Claude model with the same prompt, but not through the API code here. Claude Code also adds a little information about its environment, and may handle the answer format differently. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
+
+## Where the price advice comes from
+
+Code works out all of it, without AI. It never appears in the customer's PDF.
+
+| Part | How it works |
+|---|---|
+| Three prices | The lowest, middle and highest of: list price, this customer's last price, and the middle competitor price. Never below the floor price |
+| Competitor prices | A person keeps them in `data/competitors.json`, each with a date and a source. A price is shown but not compared if it is over 180 days old, for a different product, includes freight, or is in another currency |
+| Volume steps | The company sets them in `data/pricing_rules.json` |
+| Selling psychology | Three fixed methods, each with an English sentence to use and the source of the evidence |
+
+| Method | How strong the evidence is |
+|---|---|
+| Open with the higher price | [A 2025 meta-analysis of 90 studies](https://ink.library.smu.edu.sg/lkcsb_research/7752): the side that opens does better, but a very high opening means more failed deals |
+| Trade a lower price for a bigger order | [Practical advice from Harvard's negotiation program](https://www.pon.harvard.edu/daily/negotiation-skills-daily/four-strategies-for-making-concessions), not test data |
+| Price ending in 9 | Raised demand in [three retail experiments](https://www.doi.org/10.1023/A:1023581927405). It may not work on trade buyers |
+
+- The competitors, their prices and the volume rules are fictional. **No real sale has tested this advice.**
+- I took the research results from summaries, not from the full papers.
+- It uses no false urgency, no false "original price" and no invented competitor offer.
+- There is no cost data, so it shows the distance to the floor price, not the profit.
 
 ## Connect your ERP
 
@@ -113,8 +138,13 @@ Read-only access is enough. The sample never writes to the ERP.
 ## Not in this sample
 
 - Real ERP, real DHL rates, email, and voice to text.
+- Collecting competitor prices from the web.
 - Login and user roles. The page opens only on your own computer.
 - Currencies other than USD, and discounts or total prices. It asks a person about these.
+
+## How it is developed
+
+The working rules are in [CLAUDE.md](CLAUDE.md), a selection from [Universal Development Standards](https://github.com/AsiaOstrich/universal-dev-standards).
 
 ## License
 

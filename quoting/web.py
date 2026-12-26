@@ -46,7 +46,7 @@ def make_server(desk: QuoteDesk, port: int) -> ThreadingHTTPServer:
                 else:
                     return self._json(404, {"error": "Not found."})
             except (DeskError, ReaderError) as e:
-                return self._json(400, {"error": str(e)})
+                return self._json(400, {"error": str(e), "record": getattr(e, "record", None)})
             except (KeyError, TypeError, ValueError, AttributeError):
                 return self._json(400, {"error": "The request is not complete."})
             self._json(200, record)

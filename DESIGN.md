@@ -12,6 +12,7 @@ flowchart LR
   B --> C[Code checks it with ERP and freight rates]
   C -->|not sure| D[Ask a person] --> C
   C -->|all clear| E[Draft PDF + check sheet]
+  C --> P[Price advice, internal] -.->|a person chooses| C
   E --> F[A person approves] --> G[Final PDF]
 ```
 
@@ -21,10 +22,12 @@ flowchart LR
 |---|---|---|
 | AI | Turns the message into fields, and copies the exact words for each figure | `quoting/reader.py` |
 | Code | Checks each figure against the message, finds the customer and product, applies the price rules, adds freight | `engine.py`, `numbers.py`, `freight.py` |
+| Code | Looks for what the AI missed: unused numbers, other currencies, other orders | `missed.py` |
+| Code | Price advice from the list price, last price and competitor prices. Internal only | `pricing.py` |
 | ERP | Customers, products, last prices. Behind one interface of five methods | `erp.py` |
 | Person | Answers questions, approves, sends the PDF | `page.html`, `desk.py` |
 
-The AI never sees ERP data or freight rates. It does no arithmetic. It cannot approve or send.
+The AI never sees ERP data, freight rates or competitor prices. It does no arithmetic. It cannot approve or send.
 
 ## When it stops and asks
 
@@ -33,6 +36,8 @@ The AI never sees ERP data or freight rates. It does no arithmetic. It cannot ap
 - The price is below the lowest price, or over 30% away from the list price.
 - The order is below the minimum, the customer is on hold, or the product is discontinued.
 - There is no freight rate, the rate is old, or the load is too heavy.
+- A number, currency or way of shipping in the message does not match what the AI read.
+- The draft is from another day. It is worked out again before approval.
 - The message asks for something the quotation has no place for, such as a logo or "send it now".
 
 ## Acceptance criteria

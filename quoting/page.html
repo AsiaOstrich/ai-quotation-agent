@@ -30,6 +30,8 @@ tr.total td { font-weight:700; border-bottom:0; font-size:17px }
 .question label { display:block; margin:6px 0 } .question input[type=radio], .question input[type=checkbox] { width:auto; margin-right:8px } .question input[type=text] { max-width:220px }
 .error { color:var(--bad); min-height:1.4em; margin:8px 0 0 }
 .approve { display:flex; gap:10px; margin-top:8px } .approve input { max-width:260px }
+.advice h3 { font-size:14px; margin:14px 0 6px } .options { display:flex; gap:10px; flex-wrap:wrap } .options > div { flex:1 1 150px; border:1px solid var(--line); border-radius:6px; padding:10px }
+.options b { font-size:18px; font-variant-numeric:tabular-nums } .options button { padding:4px 10px; margin-top:6px } .advice td.n { white-space:nowrap; padding-right:16px } .tip { padding:10px 0; border-top:1px solid var(--line) } .tip q { display:block; margin:4px 0; color:var(--accent) }
 .done { border-left:4px solid var(--accent) } a { color:var(--accent) } .files a { margin-right:18px }
 </style>
 </head>
@@ -54,12 +56,14 @@ const T = {
     courier:"快遞", sea:"海運", last:"照上次", ask:"需要你回答，才能報價", send:"送出回答", type:"輸入數字", code:"輸入 ERP 代碼", blocked:"要先修正，這裡無法跳過。", ifno:"如果不對，請改左邊的訊息，再重新產生。",
     draft:"報價草稿", final:"正式報價單", goods:"貨款", total:"總計", files:"檔案", "quotation-DRAFT.pdf":"報價單草稿 PDF", "quotation.pdf":"正式報價單 PDF", "check-sheet.xlsx":"內部核對表 Excel",
     approveHead:"看過草稿後核准", name:"你的姓名", approve:"核准", note:"核准前，PDF 上有 DRAFT 浮水印。系統不會寄信，由你自己寄出。", done:"已核准", by:"核准人", amount:"金額", working:"處理中…",
+    advice:"售價建議（只給內部看）", adviceNote:"由程式計算，不是 AI。不會出現在給客戶的 PDF。競品資料是虛構的，建議價沒有經過真實成交驗證。", low:"較容易成交", middle:"建議", high:"利潤較高", use:"用這個價格", now:"目前單價", floor:"底價", room:"離底價還有", inall:"整筆共", rivals:"競品價格", noRivals:"沒有競品資料。", notUsed:"不列入比較", tips:"銷售心理學建議", source:"來源",
     standin:"替代程式：關鍵字規則，不是 AI" },
   en: { title:"AI quotation agent (sample, fictional data)", other:"中文", say:"What the boss said", start:"Make the quotation", try:"Try one", empty:"The result will show here.",
     read:"What the AI read", standinRead:"What the stand-in read", customer:"Customer", product:"Product", qty:"Quantity", price:"Unit price", freight:"Freight", valid:"Valid days", extra:"Other requests", none:"not said",
     courier:"Courier", sea:"Sea", last:"same as last time", ask:"Please answer before I can quote", send:"Send answers", type:"Type a number", code:"Type the ERP code", blocked:"Fix this first. You cannot skip it here.", ifno:"If it is wrong, change the message and start again.",
     draft:"Draft quotation", final:"Quotation", goods:"Goods total", total:"Total", files:"Files", "quotation-DRAFT.pdf":"Draft quotation (PDF)", "quotation.pdf":"Final quotation (PDF)", "check-sheet.xlsx":"Internal check sheet (Excel)",
     approveHead:"Read the draft, then approve", name:"Your name", approve:"Approve", note:"Before approval, the PDF has a DRAFT mark. The system does not send email. You send it.", done:"Approved", by:"Approved by", amount:"Amount", working:"Working…",
+    advice:"Price advice (internal)", adviceNote:"Worked out by code, not AI. It never appears in the customer's PDF. Competitor data is fictional, and no real sale has tested these prices.", low:"Easier to win", middle:"Suggested", high:"More profit", use:"Use this price", now:"Price now", floor:"Floor price", room:"Above the floor by", inall:"in total", rivals:"Competitor prices", noRivals:"No competitor data.", notUsed:"not compared", tips:"Selling psychology", source:"Source",
     standin:"Stand-in: keyword rules, not AI" } };
 const SAMPLES = { zh: ["漢堡那家要 1200 個 500 的藍色保溫杯，一個三塊九美金，走海運，報價有效 30 天", "楓嶺要 500 藍色保溫杯 960 個，一個 4 塊美金", "漢堡要 750 藍色保溫杯 480 個，一個 4 塊美金，海運，直接寄給客戶"],
   en: ["Nordhafen wants 1,200 pcs of the blue 500 ml tumbler at USD 3.90 each, by sea, valid 30 days", "Maple Ridge wants 960 pcs of the blue 500 ml tumbler at USD 4.00 each", "Nordhafen wants 480 pcs of the blue 750 ml tumbler at USD 4.00 each, by sea, send it to the customer now"] };
@@ -75,7 +79,7 @@ async function call(path, body, button) {
   $("error").textContent = ""; button.disabled = true; const label = button.textContent; button.textContent = t("working");
   try {
     const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const data = await r.json(); if (!r.ok) throw new Error(data.error); record = data; draw();
+    const data = await r.json(); if (data.record) { record = data.record; draw(); } if (!r.ok) throw new Error(data.error); record = data; draw();
   } catch (e) { $("error").textContent = e.message; }
   button.disabled = false; button.textContent = label;
 }
@@ -121,6 +125,25 @@ function draftCard() {
     el("p", { className: "files" }, ...record.files.map(f => el("a", { href: `/files/${record.number}/${f}`, target: "_blank", textContent: t(f) }))));
 }
 
+function adviceCard() {
+  if (!record.advice?.length || record.status === "approved") return null;
+  const box = el("section", { className: "advice" }, el("h2", { textContent: t("advice") }), el("p", { className: "muted", textContent: t("adviceNote") }));
+  for (const a of record.advice) {
+    // A price can be chosen on a draft, or when the price is the open question.
+    const open = record.status === "draft" || record.questions.some(q => q.id === `${a.id}.price`);
+    const use = price => { if (!open || price === a.price) return null; const b = el("button", { className: "plain", textContent: t("use"), ariaLabel: `${t("use")}: ${a.code} ${price}` });
+      b.onclick = () => call("/api/answer", { number: record.number, answers: { [`${a.id}.price`]: price } }, b); return b; };
+    const facts = [a.price && `${t("now")} ${num(a.price)}`, `${t("floor")} ${num(a.floor_price)}`, a.price && `${t("room")} ${num(a.room)}${a.room_total ? ` (${t("inall")} ${a.currency} ${num(a.room_total)})` : ""}`];
+    box.append(el("h3", { textContent: `${a.name} (${a.code})` }), el("p", { className: "muted", textContent: facts.filter(Boolean).join(" · ") }),
+      el("div", { className: "options" }, ...a.options.map(o => el("div", {}, el("div", { textContent: t(o.key) }), el("b", { textContent: `${a.currency} ${num(o.price)}` }), el("div", { className: "muted", textContent: o[lang] }), use(o.price)))),
+      el("h3", { textContent: t("rivals") }), a.competitors.length ? el("div", { className: "scroll" }, el("table", {}, ...a.competitors.map(c => el("tr", { className: c.usable ? "" : "muted" },
+        el("td", { textContent: c.company }), el("td", { textContent: `${c.currency} ${num(c.price)}`, className: "n" }), el("td", { textContent: `${c.date} · ${c.source}${c.usable ? "" : ` · ${t("notUsed")}: ${c[lang]}`}` }))))) : el("p", { className: "muted", textContent: t("noRivals") }));
+    if (a.tips.length) box.append(el("h3", { textContent: t("tips") }), ...a.tips.map(x => el("div", { className: "tip" }, el("strong", { textContent: x[lang][0] }), el("div", { textContent: x[lang][1] }), el("q", { textContent: x.say, lang: "en" }),
+      el("div", { className: "muted" }, x[lang][2] + " ", el("a", { href: x.source, target: "_blank", rel: "noreferrer", textContent: t("source") })), x.price ? use(x.price) : null)));
+  }
+  return box;
+}
+
 function approveCard() {
   if (record.status === "approved") return el("section", { className: "done" }, el("h2", { textContent: t("done") }), el("div", { textContent: `${t("by")}: ${record.approved_by}, ${new Date(record.approved_at).toLocaleString(lang === "zh" ? "zh-TW" : "en-GB")}` }));
   const name = el("input", { type: "text", placeholder: t("name"), ariaLabel: t("name") }), go = el("button", { textContent: t("approve") });
@@ -134,7 +157,7 @@ function draw() {
   $("lang").textContent = t("other");
   if (reader) { $("reader").textContent = reader.is_ai ? reader.label : t("standin"); $("reader").className = reader.is_ai ? "" : "standin"; }
   $("samples").replaceChildren(...SAMPLES[lang].map(s => el("button", { className: "sample", textContent: s, onclick: () => { $("message").value = s; $("message").focus(); } })));
-  if (record) $("result").replaceChildren(...(record.status === "questions" ? [askCard(), readCard()] : [draftCard(), approveCard(), readCard()]));
+  if (record) $("result").replaceChildren(...(record.status === "questions" ? [askCard(), adviceCard(), readCard()] : [draftCard(), adviceCard(), approveCard(), readCard()]).filter(Boolean));
 }
 $("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; draw(); };
 $("start").onclick = e => call("/api/start", { message: $("message").value }, e.target);
