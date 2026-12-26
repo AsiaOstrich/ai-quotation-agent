@@ -67,19 +67,34 @@ Each message then costs a small API fee. Only the message goes to the API. ERP d
 ```bash
 python -m pytest        # all tests
 python -m evals.run     # 56 test messages with saved AI answers
+python -m evals.run --replies evals/claude_code/round1.json   # each message read separately, 3 rounds
 ```
 
 On Windows, write `.venv\Scripts\python` in place of `python`.
 
 | Reader | Expected result | Wrong quotes |
 |---|---|---|
-| Real Claude model, saved answers | 56 of 56 | 0 |
+| Claude Opus 5.6, each message read separately, round 1 | 53 of 56 | 0 |
+| The same, round 2 | 54 of 56 | 0 |
+| The same, round 3 | 53 of 56 | 0 |
+| Claude model, all messages in one session (earlier test) | 56 of 56 | 0 |
 | Stand-in without AI | 18 of 56 | 0 |
+
+The first three rounds used Claude Code, with a new session for each message. The AI got only the prompt, the answer format and that one message. It could not see the expected result. The prompt, the quotation code and the expected results were not changed for this test, and no wrong reading was tried again.
+
+Every miss was **an extra question**. No needed question was left out:
+
+| Test message | Rounds | Cause |
+|---|---|---|
+| `ask_small_talk_and_end_date` | 3 of 3 | Read "一起出" (ship together) as an extra request |
+| `ask_two_colours_one_phrase` | 3 of 3 | Read "Sea freight to Sydney" as an extra request |
+| `customer_by_city` | 2 of 3 | Copied a remark about cartons into the product name, so the ERP search found nothing |
 
 Please read these numbers with care:
 
-- **The test set is small, and I improved the program with it.** The fairest check is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10.
-- **The live API connection is not tested.** The saved answers come from a real Claude model with the same prompt, but in one session and not through this code. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
+- **The test set is small, and I improved the program with it.** The fairest check is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10, and also 8 in each of the three separate rounds. The other 2 are expected to get a question, so the table counts them as correct.
+- **Zero wrong quotes is not a guarantee.** The code checks the figures the AI reads. If the AI misses a product, a currency or a request, the code may not notice. That did not cause an error in these rounds. A check for this is the next step.
+- **The live API connection is not tested.** The answers come from a real Claude model with the same prompt, but not through the API code here. Claude Code also adds a little information about its environment, and may handle the answer format differently. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
 
 ## Connect your ERP
 

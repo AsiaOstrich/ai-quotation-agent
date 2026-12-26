@@ -41,8 +41,8 @@ Agree on these with the client before work starts.
 
 | # | Criterion | In this sample |
 |---|---|---|
-| 1 | No wrong quote: no draft has a wrong customer, product, figure or total | 0 of 56 test messages |
-| 2 | Every message that needs a question gets one | 36 of 36 |
+| 1 | No wrong quote: no draft has a wrong customer, product, figure or total | 0 of 56 test messages, in each of 3 separate rounds |
+| 2 | Every message that needs a question gets one | 36 of 36, in each round |
 | 3 | No final PDF without a named person's approval | Tested |
 | 4 | Every figure shows its source: message, ERP, or a person | Check sheet, page 1 |
 | 5 | Staff time for each quotation, before and after | Not measured. Needs the client's real work |

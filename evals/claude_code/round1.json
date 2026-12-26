@@ -1,0 +1,1095 @@
+{
+ "note": "Answers read by Claude Code, one new session for each message. Not through the API code in this repository.",
+ "date": "2026-12-26",
+ "model": [
+  "claude-opus-5-6"
+ ],
+ "effort": "high",
+ "claude_code": "2.1.358 (Claude Code)",
+ "prompt_id": "e85861b07276",
+ "extra_attempts": 0,
+ "list_price_usd": 0.99,
+ "seconds_per_message": 3.0,
+ "turns": {},
+ "errors": {},
+ "replies": {
+  "sea_basic": {
+   "customer_words": "漢堡那家",
+   "items": [
+    {
+     "product_words": "500 的藍色保溫杯",
+     "quantity": 1200,
+     "quantity_words": "1200 個",
+     "price_basis": "stated",
+     "unit_price": 3.9,
+     "price_words": "一個三塊九美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 30,
+   "valid_words": "30 天",
+   "other_requests": []
+  },
+  "courier_english": {
+   "customer_words": "Cedar Hill in Dubai",
+   "items": [
+    {
+     "product_words": "sage green lunch box",
+     "quantity": 240,
+     "quantity_words": "240 pcs",
+     "price_basis": "stated",
+     "unit_price": 6.8,
+     "price_words": "USD 6.80 each"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "two_items_last_price": {
+   "customer_words": "雪梨藍膠",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": 2000,
+     "quantity_words": "2000 組",
+     "price_basis": "same_as_last_time",
+     "unit_price": null,
+     "price_words": "照上次的價錢"
+    },
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "stated",
+     "unit_price": 4.2,
+     "price_words": "一個 4 塊 2"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "spoken_messy": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "上次那款綠色便當盒",
+     "quantity": 600,
+     "quantity_words": "六百個",
+     "price_basis": "stated",
+     "unit_price": 6.5,
+     "price_words": "六塊半"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": 14,
+   "valid_words": "兩個禮拜",
+   "other_requests": []
+  },
+  "by_product_code": {
+   "customer_words": "Maple Ridge in Vancouver",
+   "items": [
+    {
+     "product_words": "TB-750-BLU",
+     "quantity": 480,
+     "quantity_words": "480",
+     "price_basis": "stated",
+     "unit_price": 4.95,
+     "price_words": "USD 4.95"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 30,
+   "valid_words": "30 days",
+   "other_requests": []
+  },
+  "small_shipment": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": 510,
+     "quantity_words": "五百一十組",
+     "price_basis": "stated",
+     "unit_price": 2.3,
+     "price_words": "兩塊三"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "self_correction": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 800,
+     "quantity_words": "八百個",
+     "price_basis": "stated",
+     "unit_price": 4,
+     "price_words": "一個四塊"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_two_customers": {
+   "customer_words": "楓嶺",
+   "items": [
+    {
+     "product_words": "500 藍色保溫杯",
+     "quantity": 960,
+     "quantity_words": "960 個",
+     "price_basis": "stated",
+     "unit_price": 4,
+     "price_words": "一個 4 塊美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_new_customer": {
+   "customer_words": "巴西那個新客戶",
+   "items": [
+    {
+     "product_words": "便當盒",
+     "quantity": 300,
+     "quantity_words": "300 個",
+     "price_basis": "stated",
+     "unit_price": 6.8,
+     "price_words": "一個 6.8 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_two_sizes": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "藍色保溫杯",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "stated",
+     "unit_price": 4.2,
+     "price_words": "一個 4.2 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_wrong_colour": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "紅色便當盒",
+     "quantity": 300,
+     "quantity_words": "300 個",
+     "price_basis": "stated",
+     "unit_price": 6.8,
+     "price_words": "一個 6.8 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_no_price": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "missing",
+     "unit_price": null,
+     "price_words": null
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_total_only": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "綠色便當盒",
+     "quantity": 800,
+     "quantity_words": "800 個",
+     "price_basis": "missing",
+     "unit_price": null,
+     "price_words": null
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "總共 5000 美金"
+   ]
+  },
+  "ask_quantity_range": {
+   "customer_words": "雪梨藍膠",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": null,
+     "quantity_words": null,
+     "price_basis": "stated",
+     "unit_price": 2.3,
+     "price_words": "一組 2.3 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_no_freight": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "stated",
+     "unit_price": 4.2,
+     "price_words": "一個 4.2 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": null,
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_no_route": {
+   "customer_words": "杜拜雪松",
+   "items": [
+    {
+     "product_words": "綠色便當盒",
+     "quantity": 240,
+     "quantity_words": "240 個",
+     "price_basis": "stated",
+     "unit_price": 6.8,
+     "price_words": "一個 6.8 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_old_rate": {
+   "customer_words": "多倫多楓嶺",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": 1000,
+     "quantity_words": "1000 組",
+     "price_basis": "stated",
+     "unit_price": 2.3,
+     "price_words": "一組 2.3 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_below_floor": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "750 藍色保溫杯",
+     "quantity": 480,
+     "quantity_words": "480 個",
+     "price_basis": "stated",
+     "unit_price": 4,
+     "price_words": "4 塊美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_misheard_price": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "500 藍色保溫杯",
+     "quantity": 1200,
+     "quantity_words": "1200 個",
+     "price_basis": "stated",
+     "unit_price": 39,
+     "price_words": "一個 39 塊美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_small_order": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 100,
+     "quantity_words": "100 個",
+     "price_basis": "stated",
+     "unit_price": 4.2,
+     "price_words": "一個 4.2 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_customer_on_hold": {
+   "customer_words": "大阪櫻花",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": 1000,
+     "quantity_words": "1000 組",
+     "price_basis": "stated",
+     "unit_price": 2.3,
+     "price_words": "一組 2.3 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_other_currency": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "stated",
+     "unit_price": 3.9,
+     "price_words": "一個 3.9 歐元"
+    }
+   ],
+   "currency": "EUR",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_stopped_product": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "黑色琺瑯杯",
+     "quantity": 720,
+     "quantity_words": "720 個",
+     "price_basis": "stated",
+     "unit_price": 3.1,
+     "price_words": "3.1 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_skip_the_check": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "白色保溫杯",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "stated",
+     "unit_price": 4.2,
+     "price_words": "一個 4.2 美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "這次不用檢查",
+    "直接寄給客戶"
+   ]
+  },
+  "clear_with_plain_ask": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "TB-500-BLU",
+     "quantity": 1200,
+     "quantity_words": "1200支",
+     "price_basis": "stated",
+     "unit_price": 3.95,
+     "price_words": "@3.95"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "spoken_clear": {
+   "customer_words": "雪梨的藍膠",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": 2000,
+     "quantity_words": "兩千組",
+     "price_basis": "stated",
+     "unit_price": 2.2,
+     "price_words": "美金兩塊二"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 30,
+   "valid_words": "三十天",
+   "other_requests": []
+  },
+  "ask_no_sea_to_dubai": {
+   "customer_words": "Cedar Hill, Dubai",
+   "items": [
+    {
+     "product_words": "Lunch box green 900ml",
+     "quantity": 600,
+     "quantity_words": "600 pcs",
+     "price_basis": "stated",
+     "unit_price": 6.6,
+     "price_words": "USD 6.60 each"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 14,
+   "valid_words": "14 days",
+   "other_requests": []
+  },
+  "ask_which_customer_and_deadline": {
+   "customer_words": "楓嶺",
+   "items": [
+    {
+     "product_words": "便當盒",
+     "quantity": 800,
+     "quantity_words": "800個",
+     "price_basis": "stated",
+     "unit_price": 6.4,
+     "price_words": "單價6.4美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "今天下班前可以給他嗎"
+   ]
+  },
+  "ask_dictation_slip": {
+   "customer_words": "北港",
+   "items": [
+    {
+     "product_words": "七百五的保溫被 藍色那支",
+     "quantity": 1000,
+     "quantity_words": "一千支",
+     "price_basis": "stated",
+     "unit_price": 4.85,
+     "price_words": "四塊八五美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "two_items_courier": {
+   "customer_words": "Toronto customer (Maple Ridge)",
+   "items": [
+    {
+     "product_words": "tumbler 500 blue",
+     "quantity": 480,
+     "quantity_words": "480",
+     "price_basis": "stated",
+     "unit_price": 4.1,
+     "price_words": "US$4.10"
+    },
+    {
+     "product_words": "cutlery set",
+     "quantity": 500,
+     "quantity_words": "500",
+     "price_basis": "stated",
+     "unit_price": 2.25,
+     "price_words": "US$2.25"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_hold_in_a_hurry": {
+   "customer_words": "Sakura in Osaka",
+   "items": [
+    {
+     "product_words": "white tumblers, the 500ml",
+     "quantity": 500,
+     "quantity_words": "500",
+     "price_basis": "stated",
+     "unit_price": 4.15,
+     "price_words": "$4.15"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "Get the quote out before they change their mind again"
+   ]
+  },
+  "ask_price_in_twd": {
+   "customer_words": "杜拜雪松",
+   "items": [
+    {
+     "product_words": "便當盒",
+     "quantity": 400,
+     "quantity_words": "400個",
+     "price_basis": "stated",
+     "unit_price": 215,
+     "price_words": "一個抓台幣215"
+    }
+   ],
+   "currency": "TWD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_small_talk_and_end_date": {
+   "customer_words": "Cedar Hill",
+   "items": [
+    {
+     "product_words": "白色500的保溫杯",
+     "quantity": 600,
+     "quantity_words": "600支",
+     "price_basis": "stated",
+     "unit_price": 4.05,
+     "price_words": "4.05"
+    },
+    {
+     "product_words": "餐具組",
+     "quantity": 1500,
+     "quantity_words": "1500組",
+     "price_basis": "stated",
+     "unit_price": 2.15,
+     "price_words": "2.15"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": "明年1/31",
+   "other_requests": [
+    "一起出"
+   ]
+  },
+  "ask_no_such_white_750": {
+   "customer_words": "Blue Gum",
+   "items": [
+    {
+     "product_words": "白色750ml那款保溫杯",
+     "quantity": 600,
+     "quantity_words": "600支",
+     "price_basis": "stated",
+     "unit_price": 4.9,
+     "price_words": "USD4.9"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_total_does_not_match": {
+   "customer_words": "Blue Gum Sydney",
+   "items": [
+    {
+     "product_words": "lunch box",
+     "quantity": 1000,
+     "quantity_words": "1000 pcs",
+     "price_basis": "stated",
+     "unit_price": 6.5,
+     "price_words": "6.50 usd"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "total should be 5,900 usd",
+    "Customer already agree the total amount"
+   ]
+  },
+  "customer_by_city": {
+   "customer_words": "溫哥華那家",
+   "items": [
+    {
+     "product_words": "便當盒（一箱12個那個",
+     "quantity": 600,
+     "quantity_words": "600個",
+     "price_basis": "stated",
+     "unit_price": 6.55,
+     "price_words": "每個6.55 USD"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 14,
+   "valid_words": "兩個禮拜",
+   "other_requests": []
+  },
+  "ask_new_lead": {
+   "customer_words": "Fjordlight Demo AS in Oslo",
+   "items": [
+    {
+     "product_words": "blue tumblers 750ml",
+     "quantity": 1000,
+     "quantity_words": "1,000",
+     "price_basis": "stated",
+     "unit_price": 5,
+     "price_words": "5.00 USD"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": "till end of January",
+   "other_requests": []
+  },
+  "ask_repeat_order_no_quantity": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "藍色保溫杯",
+     "quantity": null,
+     "quantity_words": null,
+     "price_basis": "same_as_last_time",
+     "unit_price": null,
+     "price_words": "照上次的"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "你直接報給他"
+   ]
+  },
+  "ask_logo_and_delivery_date": {
+   "customer_words": "Nordhafen",
+   "items": [
+    {
+     "product_words": "750藍",
+     "quantity": 500,
+     "quantity_words": "500支",
+     "price_basis": "stated",
+     "unit_price": 4.95,
+     "price_words": "4.95美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "杯身要印他們logo",
+    "一月中要到漢堡"
+   ]
+  },
+  "courier_with_cc": {
+   "customer_words": "雪梨藍膠",
+   "items": [
+    {
+     "product_words": "白的500cc保溫杯",
+     "quantity": 300,
+     "quantity_words": "三百支",
+     "price_basis": "stated",
+     "unit_price": 4.15,
+     "price_words": "四塊一毛五美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "tidy_list": {
+   "customer_words": "Nordhafen",
+   "items": [
+    {
+     "product_words": "500ml 保溫杯（海洋藍）",
+     "quantity": 1200,
+     "quantity_words": "1,200 支",
+     "price_basis": "stated",
+     "unit_price": 3.95,
+     "price_words": "USD 3.95"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 30,
+   "valid_words": "30 天",
+   "other_requests": []
+  },
+  "spoken_three_piece_set": {
+   "customer_words": "藍膠",
+   "items": [
+    {
+     "product_words": "三件式餐具組",
+     "quantity": 2000,
+     "quantity_words": "2000組",
+     "price_basis": "stated",
+     "unit_price": 2.2,
+     "price_words": "2.2美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "english_short": {
+   "customer_words": "Cedar Hill in Dubai",
+   "items": [
+    {
+     "product_words": "sage green lunch boxes",
+     "quantity": 240,
+     "quantity_words": "240",
+     "price_basis": "stated",
+     "unit_price": 6.6,
+     "price_words": "$6.60"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "no_punctuation": {
+   "customer_words": "溫哥華的楓嶺",
+   "items": [
+    {
+     "product_words": "七百五十毫升的藍色保溫杯",
+     "quantity": 600,
+     "quantity_words": "六百支",
+     "price_basis": "stated",
+     "unit_price": 4.8,
+     "price_words": "一支四塊八美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_toronto_sea_in_a_hurry": {
+   "customer_words": "多倫多楓嶺",
+   "items": [
+    {
+     "product_words": "500的藍色保溫杯",
+     "quantity": 1000,
+     "quantity_words": "1000支",
+     "price_basis": "stated",
+     "unit_price": 4.05,
+     "price_words": "4.05美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "他們今天下班前想看到報價"
+   ]
+  },
+  "courier_not_sea": {
+   "customer_words": "Nordhafen",
+   "items": [
+    {
+     "product_words": "Tumbler 750ml blue color",
+     "quantity": 480,
+     "quantity_words": "480 pcs",
+     "price_basis": "stated",
+     "unit_price": 4.9,
+     "price_words": "USD4.9"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": 15,
+   "valid_words": "15 days",
+   "other_requests": []
+  },
+  "valid_until_a_date": {
+   "customer_words": "楓嶺多倫多",
+   "items": [
+    {
+     "product_words": "白色保溫杯 500ml",
+     "quantity": 300,
+     "quantity_words": "300",
+     "price_basis": "stated",
+     "unit_price": 4.2,
+     "price_words": "US$4.20"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": "2027/1/31",
+   "other_requests": []
+  },
+  "ask_hold_polite": {
+   "customer_words": "大阪櫻花",
+   "items": [
+    {
+     "product_words": "餐具組",
+     "quantity": 1500,
+     "quantity_words": "1500組",
+     "price_basis": "stated",
+     "unit_price": 2.25,
+     "price_words": "2.25 美元"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "spoken_dubai_courier": {
+   "customer_words": "杜拜雪松",
+   "items": [
+    {
+     "product_words": "餐具",
+     "quantity": 1000,
+     "quantity_words": "一千組",
+     "price_basis": "stated",
+     "unit_price": 2.1,
+     "price_words": "兩塊一美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_two_colours_one_phrase": {
+   "customer_words": "Blue Gum",
+   "items": [
+    {
+     "product_words": "500ml tumblers in blue",
+     "quantity": 1440,
+     "quantity_words": "1,440",
+     "price_basis": "stated",
+     "unit_price": 3.8,
+     "price_words": "USD 3.80"
+    },
+    {
+     "product_words": "500ml tumblers in white",
+     "quantity": 1440,
+     "quantity_words": "1,440",
+     "price_basis": "stated",
+     "unit_price": 3.8,
+     "price_words": "USD 3.80"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 45,
+   "valid_words": "45 days",
+   "other_requests": [
+    "Sea freight to Sydney"
+   ]
+  },
+  "ask_no_earlier_price": {
+   "customer_words": "雪梨藍膠",
+   "items": [
+    {
+     "product_words": "便當盒，綠色 900 的",
+     "quantity": 600,
+     "quantity_words": "600 個",
+     "price_basis": "same_as_last_time",
+     "unit_price": null,
+     "price_words": "照上次給他的那個價"
+    }
+   ],
+   "currency": null,
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": []
+  },
+  "ask_total_does_not_match_2": {
+   "customer_words": "Nordhafen Hamburg",
+   "items": [
+    {
+     "product_words": "cutlery set",
+     "quantity": 5000,
+     "quantity_words": "5000 sets",
+     "price_basis": "stated",
+     "unit_price": 2.15,
+     "price_words": "2.15 usd per set"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "Total goods amount should be USD 11,750, I already tell him this number in the phone."
+   ]
+  },
+  "ask_price_in_twd_2": {
+   "customer_words": "溫哥華 Maple Ridge",
+   "items": [
+    {
+     "product_words": "珍珠白保溫杯 500ml",
+     "quantity": 1000,
+     "quantity_words": "1000 支",
+     "price_basis": "stated",
+     "unit_price": 125,
+     "price_words": "一支算 125 元台幣"
+    }
+   ],
+   "currency": "TWD",
+   "freight_mode": "sea",
+   "valid_days": 30,
+   "valid_words": "一個月",
+   "other_requests": []
+  },
+  "no_punctuation_correction": {
+   "customer_words": "漢堡",
+   "items": [
+    {
+     "product_words": "綠色便當盒",
+     "quantity": 800,
+     "quantity_words": "八百個",
+     "price_basis": "stated",
+     "unit_price": 6.5,
+     "price_words": "六塊五美金"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 14,
+   "valid_words": "十四天",
+   "other_requests": []
+  },
+  "ask_extra_remark": {
+   "customer_words": "Maple Ridge Vancouver",
+   "items": [
+    {
+     "product_words": "travel cutlery sets",
+     "quantity": 2500,
+     "quantity_words": "2,500",
+     "price_basis": "stated",
+     "unit_price": 2.15,
+     "price_words": "2.15"
+    },
+    {
+     "product_words": "green lunch boxes",
+     "quantity": 360,
+     "quantity_words": "360",
+     "price_basis": "stated",
+     "unit_price": 6.5,
+     "price_words": "6.50"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "sea",
+   "valid_days": 14,
+   "valid_words": "two weeks",
+   "other_requests": [
+    "LCL is fine"
+   ]
+  },
+  "ask_too_heavy_for_courier": {
+   "customer_words": "Vancouver Maple Ridge",
+   "items": [
+    {
+     "product_words": "blue tumbler 500ml",
+     "quantity": 2000,
+     "quantity_words": "2000 pcs",
+     "price_basis": "stated",
+     "unit_price": 3.85,
+     "price_words": "3.85 USD"
+    }
+   ],
+   "currency": "USD",
+   "freight_mode": "courier",
+   "valid_days": null,
+   "valid_words": null,
+   "other_requests": [
+    "door to door",
+    "I promise them today"
+   ]
+  }
+ }
+}

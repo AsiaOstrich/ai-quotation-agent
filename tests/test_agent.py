@@ -48,6 +48,13 @@ def test_stand_in_may_ask_too_much_but_never_makes_a_wrong_quote(case):
     assert grade(case["expect"], outcome(RulesReader(), case["message"], TODAY)) != "WRONG QUOTE"
 
 
+@pytest.mark.parametrize("path", sorted((RECORDED.parent / "claude_code").glob("*.json")), ids=lambda p: p.stem)
+def test_messages_read_separately_never_make_a_wrong_quote(path):
+    reader = RecordedReader(path, {i: c["message"] for i, c in CASES.items()})
+    grades = {i: grade(c["expect"], outcome(reader, c["message"], TODAY)) for i, c in CASES.items()}
+    assert "WRONG QUOTE" not in grades.values()
+
+
 def test_saved_answers_belong_to_the_current_prompt():
     assert json.loads(RECORDED.read_text(encoding="utf-8"))["prompt_id"] == prompt_id()
 

@@ -1,6 +1,7 @@
-"""Run the evaluation: python -m evals.run [--reader recorded|claude|rules]
+"""Run the evaluation: python -m evals.run [--reader recorded|claude|rules] [--replies FILE]
 
 recorded: saved answers from a real Claude model. No API key needed.
+          --replies picks another file, for example evals/claude_code/round1.json
 claude:   calls the Claude API now. This costs money.
 rules:    the stand-in without AI. Expect it to fail on messy messages.
 """
@@ -57,13 +58,14 @@ def grade(expected: dict, got: dict) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reader", choices=["recorded", "claude", "rules"], default="recorded")
+    parser.add_argument("--replies", type=Path, default=RECORDED, help="saved answers for --reader recorded")
     args = parser.parse_args()
     data = load_cases()
     cases, today = data["cases"], date.fromisoformat(data["today"])
     if args.reader == "recorded":
-        if json.loads(RECORDED.read_text(encoding="utf-8"))["prompt_id"] != prompt_id():
+        if json.loads(args.replies.read_text(encoding="utf-8"))["prompt_id"] != prompt_id():
             print("WARNING: the prompt changed after these answers were saved. Run with --reader claude.\n")
-        reader = RecordedReader(RECORDED, {c["id"]: c["message"] for c in cases})
+        reader = RecordedReader(args.replies, {c["id"]: c["message"] for c in cases})
     else:
         try:
             reader = ClaudeReader() if args.reader == "claude" else RulesReader()
