@@ -1,0 +1,78 @@
+# AI quotation agent
+
+[中文說明](README.zh-TW.md) | [Design on one page](DESIGN.md)
+
+The boss writes one sentence, or dictates it on a phone. The agent looks up the customer and products, adds DHL or sea freight, and makes an English quotation in PDF. A person approves it before it goes out.
+
+**This is a sample, not a client project.** All companies, products, prices and freight rates are fictional.
+
+![The agent makes a draft](samples/screen-draft-en.png)
+
+When something is not clear, it stops and asks:
+
+![The agent asks a question](samples/screen-ask-en.png)
+
+## What you get
+
+- `quotation.pdf`: the quotation for the customer. It has a DRAFT mark until a person approves it. [See one](samples/quotation-approved.pdf)
+- `check-sheet.xlsx`: an internal file. It shows where each figure came from. [See one](samples/check-sheet.xlsx)
+
+## Run it
+
+You need Python 3.11 or later.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m quoting                # open http://127.0.0.1:8080
+```
+
+This starts with a **stand-in that is not AI**. It uses keyword rules and only understands tidy sentences, like the ones on the page.
+
+To read messages with real AI, sign in to the Claude API and choose a [Claude model](https://platform.claude.com/docs/en/about-claude/models/overview):
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+export QUOTE_MODEL="your model ID"      # Windows: set QUOTE_MODEL=your model ID
+python -m quoting
+```
+
+Each message then costs a small API fee. Only the message goes to the API. ERP data and prices do not.
+
+## Test results (26 December 2026)
+
+```bash
+python -m pytest        # all tests
+python -m evals.run     # 56 test messages with saved AI answers
+```
+
+| Reader | Expected result | Wrong quotes |
+|---|---|---|
+| Real Claude model, saved answers | 56 of 56 | 0 |
+| Stand-in without AI | 18 of 56 | 0 |
+
+Please read these numbers with care:
+
+- **The test set is small, and I improved the program with it.** The fairest check is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10.
+- **The live API connection is not tested.** The saved answers come from a real Claude model with the same prompt, but in one session and not through this code. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
+
+## Connect your ERP
+
+The agent uses five methods in `quoting/erp.py`. Write one class that calls your system. Nothing else changes. For example, with a .NET Web API:
+
+| Method | Example request |
+|---|---|
+| `seller()` | `GET /api/company` |
+| `find_customers(words)` | `GET /api/customers?q=...` |
+| `find_products(words)` | `GET /api/products?q=...` |
+| `get(kind, code)` | `GET /api/customers/{code}`, `GET /api/products/{code}` |
+| `last_price(customer, product)` | `GET /api/prices/last?customer=...&product=...` |
+
+Read-only access is enough. The sample never writes to the ERP.
+
+## Not in this sample
+
+- Real ERP, real DHL rates, email, and voice to text.
+- Login and user roles. The page opens only on your own computer.
+- Currencies other than USD, and discounts or total prices. It asks a person about these.

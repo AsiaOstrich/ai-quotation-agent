@@ -1,0 +1,30 @@
+{
+  "note": "Fictional data. Every company, person, product and price here is made up.",
+  "seller": {
+    "name": "Pinecone Cove Demo Housewares Co., Ltd.",
+    "address": "88 Sample Road, Taichung, Taiwan",
+    "email": "export@example.com",
+    "port": "Taichung, Taiwan"
+  },
+  "customers": [
+    {"code": "C001", "name": "Nordhafen Demo GmbH", "contact": "Purchasing Team", "address": "Musterkai 1, Hamburg, Germany", "email": "buying@nordhafen.example", "currency": "USD", "payment": "T/T, 30% deposit, 70% before shipment", "status": "active", "zone": "EU", "port": "Hamburg", "names": ["漢堡", "北港", "nordhafen", "hamburg"], "attrs": {}},
+    {"code": "C002", "name": "Maple Ridge Demo Inc.", "contact": "Purchasing Team", "address": "200 Example Street, Vancouver, Canada", "email": "orders@mapleridge-west.example", "currency": "USD", "payment": "T/T, 30% deposit, 70% before shipment", "status": "active", "zone": "NA", "port": "Vancouver", "names": ["楓嶺", "maple ridge"], "attrs": {"city": ["溫哥華", "vancouver"]}},
+    {"code": "C003", "name": "Maple Ridge Demo Supply Ltd.", "contact": "Purchasing Team", "address": "15 Placeholder Avenue, Toronto, Canada", "email": "orders@mapleridge-east.example", "currency": "USD", "payment": "T/T in advance", "status": "active", "zone": "NA", "port": "Toronto", "names": ["楓嶺", "maple ridge"], "attrs": {"city": ["多倫多", "toronto"]}},
+    {"code": "C004", "name": "Blue Gum Demo Pty Ltd", "contact": "Purchasing Team", "address": "7 Sample Lane, Sydney, Australia", "email": "hello@bluegum.example", "currency": "USD", "payment": "T/T, 30% deposit, 70% before shipment", "status": "active", "zone": "OC", "port": "Sydney", "names": ["藍膠", "blue gum"], "attrs": {"city": ["雪梨", "sydney"]}},
+    {"code": "C005", "name": "Sakura Demo KK", "contact": "Purchasing Team", "address": "3-2-1 Mihon, Osaka, Japan", "email": "info@sakura.example", "currency": "USD", "payment": "T/T in advance", "status": "on hold", "zone": "AS", "port": "Osaka", "names": ["櫻花", "sakura"], "attrs": {"city": ["大阪", "osaka"]}},
+    {"code": "C006", "name": "Cedar Hill Demo FZE", "contact": "Purchasing Team", "address": "Unit 9, Sample Free Zone, Dubai, UAE", "email": "trade@cedarhill.example", "currency": "USD", "payment": "T/T in advance", "status": "active", "zone": "ME", "port": "Dubai", "names": ["雪松", "cedar hill"], "attrs": {"city": ["杜拜", "dubai"]}}
+  ],
+  "products": [
+    {"code": "TB-500-BLU", "name": "Vacuum tumbler 500 ml, ocean blue", "status": "active", "list_price": "4.20", "floor_price": "3.60", "moq": 300, "lead_days": 35, "carton_qty": 24, "carton_cm": [46, 32, 26], "carton_kg": "9.6", "names": ["保溫杯", "tumbler"], "attrs": {"size": ["500"], "colour": ["海洋藍", "藍", "blue"]}},
+    {"code": "TB-750-BLU", "name": "Vacuum tumbler 750 ml, ocean blue", "status": "active", "list_price": "5.10", "floor_price": "4.40", "moq": 300, "lead_days": 35, "carton_qty": 24, "carton_cm": [52, 36, 31], "carton_kg": "12.0", "names": ["保溫杯", "tumbler"], "attrs": {"size": ["750"], "colour": ["海洋藍", "藍", "blue"]}},
+    {"code": "TB-500-WHT", "name": "Vacuum tumbler 500 ml, pearl white", "status": "active", "list_price": "4.20", "floor_price": "3.60", "moq": 300, "lead_days": 35, "carton_qty": 24, "carton_cm": [46, 32, 26], "carton_kg": "9.6", "names": ["保溫杯", "tumbler"], "attrs": {"size": ["500"], "colour": ["珍珠白", "白", "white"]}},
+    {"code": "LB-900-GRN", "name": "Lunch box 900 ml, sage green", "status": "active", "list_price": "6.80", "floor_price": "5.90", "moq": 200, "lead_days": 30, "carton_qty": 12, "carton_cm": [48, 34, 30], "carton_kg": "8.4", "names": ["便當盒", "lunch box"], "attrs": {"size": ["900"], "colour": ["綠", "sage green", "green"]}},
+    {"code": "CT-SET3", "name": "Travel cutlery set, 3 pieces", "status": "active", "list_price": "2.30", "floor_price": "1.95", "moq": 500, "lead_days": 25, "carton_qty": 50, "carton_cm": [40, 30, 25], "carton_kg": "9.0", "names": ["三件式餐具組", "餐具組", "餐具", "cutlery set", "cutlery"], "attrs": {}},
+    {"code": "MG-350-BLK", "name": "Enamel mug 350 ml, black", "status": "discontinued", "list_price": "3.10", "floor_price": "2.70", "moq": 500, "lead_days": 30, "carton_qty": 36, "carton_cm": [50, 38, 28], "carton_kg": "11.0", "names": ["琺瑯杯", "enamel mug"], "attrs": {"size": ["350"], "colour": ["黑", "black"]}}
+  ],
+  "last_prices": [
+    {"customer": "C001", "product": "TB-500-BLU", "price": "3.90", "date": "2026-09-14"},
+    {"customer": "C001", "product": "LB-900-GRN", "price": "6.50", "date": "2026-07-02"},
+    {"customer": "C004", "product": "CT-SET3", "price": "2.20", "date": "2026-10-20"}
+  ]
+}

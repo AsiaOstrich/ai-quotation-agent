@@ -1,0 +1,7 @@
+pydantic>=2
+reportlab>=4
+openpyxl>=3.1
+# Only to read messages with real AI:
+anthropic>=2
+# Only for the tests:
+pytest>=8

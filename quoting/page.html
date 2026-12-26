@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI quotation agent (sample)</title>
+<style>
+:root { --ink:#1c2733; --muted:#5b6776; --line:#d9dfe5; --bg:#f3f5f6; --card:#fff; --accent:#0f5c5c; --soft:#e5f0ef; --ask:#8a4b00; --ask-bg:#fff4e2; --bad:#b42318; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,"Noto Sans TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif }
+header { display:flex; gap:16px; align-items:center; padding:14px 28px; background:var(--card); border-bottom:1px solid var(--line) }
+h1 { font-size:18px; margin:0 } h2 { font-size:15px; margin:0 0 10px }
+#reader { font-size:13px; padding:3px 10px; border-radius:4px; background:var(--soft); color:var(--accent) }
+#reader.standin { background:var(--ask-bg); color:var(--ask) }
+#lang { margin-left:auto }
+main { display:grid; grid-template-columns:minmax(300px,400px) 1fr; gap:20px; padding:20px 28px; max-width:1240px; margin:auto; align-items:start }
+@media (max-width:820px) { main { grid-template-columns:1fr; padding:14px } header { padding:12px 14px; flex-wrap:wrap } }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:16px }
+textarea, input { width:100%; font:inherit; padding:9px 11px; border:1px solid #aab4be; border-radius:6px; color:inherit; background:#fff }
+button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer }
+button.plain { background:#fff; color:var(--accent) } button.sample { display:block; width:100%; text-align:left; margin-top:8px; background:#fff; color:var(--ink); border-color:var(--line) }
+button:disabled { opacity:.55; cursor:default }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid #7fb8b6; outline-offset:1px }
+.muted { color:var(--muted); font-size:13.5px }
+table { width:100%; border-collapse:collapse } th { text-align:left; font-size:13px; color:var(--muted); font-weight:600 }
+th, td { padding:7px 8px 7px 0; border-bottom:1px solid var(--line); vertical-align:top } .n { text-align:right; font-variant-numeric:tabular-nums; padding-right:0 }
+tr.total td { font-weight:700; border-bottom:0; font-size:17px }
+.scroll { overflow-x:auto }
+.ask { border-left:4px solid var(--ask) } .question { padding:12px 0; border-top:1px solid var(--line) } .question:first-of-type { border-top:0; padding-top:0 }
+.question label { display:block; margin:6px 0 } .question input[type=radio], .question input[type=checkbox] { width:auto; margin-right:8px } .question input[type=text] { max-width:220px }
+.error { color:var(--bad); min-height:1.4em; margin:8px 0 0 }
+.approve { display:flex; gap:10px; margin-top:8px } .approve input { max-width:260px }
+.done { border-left:4px solid var(--accent) } a { color:var(--accent) } .files a { margin-right:18px }
+</style>
+</head>
+<body>
+<header><h1 data-t="title"></h1><span id="reader"></span><button id="lang" class="plain"></button></header>
+<main>
+  <div>
+    <section>
+      <h2 data-t="say"></h2>
+      <textarea id="message" rows="5"></textarea>
+      <p class="error" id="error" role="alert"></p>
+      <button id="start" data-t="start"></button>
+    </section>
+    <section><h2 data-t="try"></h2><div id="samples"></div></section>
+  </div>
+  <div id="result" aria-live="polite"><section class="muted" data-t="empty"></section></div>
+</main>
+<script>
+const T = {
+  zh: { title:"AI 自動報價（範例，資料皆為虛構）", other:"English", say:"老闆說的報價", start:"產生報價", try:"試試看", empty:"結果會出現在這裡。",
+    read:"AI 讀到的內容", standinRead:"替代程式讀到的內容", customer:"客戶", product:"產品", qty:"數量", price:"單價", freight:"運送", valid:"有效天數", extra:"其他交代", none:"沒說",
+    courier:"快遞", sea:"海運", last:"照上次", ask:"需要你回答，才能報價", send:"送出回答", type:"輸入數字", code:"輸入 ERP 代碼", blocked:"要先修正，這裡無法跳過。", ifno:"如果不對，請改左邊的訊息，再重新產生。",
+    draft:"報價草稿", final:"正式報價單", goods:"貨款", total:"總計", files:"檔案", "quotation-DRAFT.pdf":"報價單草稿 PDF", "quotation.pdf":"正式報價單 PDF", "check-sheet.xlsx":"內部核對表 Excel",
+    approveHead:"看過草稿後核准", name:"你的姓名", approve:"核准", note:"核准前，PDF 上有 DRAFT 浮水印。系統不會寄信，由你自己寄出。", done:"已核准", by:"核准人", amount:"金額", working:"處理中…",
+    standin:"替代程式：關鍵字規則，不是 AI" },
+  en: { title:"AI quotation agent (sample, fictional data)", other:"中文", say:"What the boss said", start:"Make the quotation", try:"Try one", empty:"The result will show here.",
+    read:"What the AI read", standinRead:"What the stand-in read", customer:"Customer", product:"Product", qty:"Quantity", price:"Unit price", freight:"Freight", valid:"Valid days", extra:"Other requests", none:"not said",
+    courier:"Courier", sea:"Sea", last:"same as last time", ask:"Please answer before I can quote", send:"Send answers", type:"Type a number", code:"Type the ERP code", blocked:"Fix this first. You cannot skip it here.", ifno:"If it is wrong, change the message and start again.",
+    draft:"Draft quotation", final:"Quotation", goods:"Goods total", total:"Total", files:"Files", "quotation-DRAFT.pdf":"Draft quotation (PDF)", "quotation.pdf":"Final quotation (PDF)", "check-sheet.xlsx":"Internal check sheet (Excel)",
+    approveHead:"Read the draft, then approve", name:"Your name", approve:"Approve", note:"Before approval, the PDF has a DRAFT mark. The system does not send email. You send it.", done:"Approved", by:"Approved by", amount:"Amount", working:"Working…",
+    standin:"Stand-in: keyword rules, not AI" } };
+const SAMPLES = { zh: ["漢堡那家要 1200 個 500 的藍色保溫杯，一個三塊九美金，走海運，報價有效 30 天", "楓嶺要 500 藍色保溫杯 960 個，一個 4 塊美金", "漢堡要 750 藍色保溫杯 480 個，一個 4 塊美金，海運，直接寄給客戶"],
+  en: ["Nordhafen wants 1,200 pcs of the blue 500 ml tumbler at USD 3.90 each, by sea, valid 30 days", "Maple Ridge wants 960 pcs of the blue 500 ml tumbler at USD 4.00 each", "Nordhafen wants 480 pcs of the blue 750 ml tumbler at USD 4.00 each, by sea, send it to the customer now"] };
+const $ = id => document.getElementById(id);
+let lang = (new URLSearchParams(location.search).get("lang") || navigator.language).startsWith("zh") ? "zh" : "en";
+let record = null, reader = null;
+const t = key => T[lang][key];
+// Build nodes with textContent only, so words from a message are never read as HTML.
+function el(tag, props = {}, ...children) { const e = Object.assign(document.createElement(tag), props); e.append(...children.filter(c => c != null)); return e; }
+const num = x => Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
+async function call(path, body, button) {
+  $("error").textContent = ""; button.disabled = true; const label = button.textContent; button.textContent = t("working");
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json(); if (!r.ok) throw new Error(data.error); record = data; draw();
+  } catch (e) { $("error").textContent = e.message; }
+  button.disabled = false; button.textContent = label;
+}
+
+function readCard() {
+  const q = record.request, rows = [[t("customer"), q.customer_words]];
+  q.items.forEach((i, n) => { const k = q.items.length > 1 ? ` ${n + 1}` : "";
+    rows.push([t("product") + k, i.product_words], [t("qty") + k, i.quantity], [t("price") + k, i.price_basis === "same_as_last_time" ? t("last") : i.unit_price]); });
+  rows.push([t("freight"), q.freight_mode && t(q.freight_mode)], [t("valid"), q.valid_days]);
+  q.other_requests.forEach(x => rows.push([t("extra"), x]));
+  return el("section", {}, el("h2", { textContent: t(record.reader_is_ai ? "read" : "standinRead") }),
+    el("table", {}, ...rows.map(([k, v]) => el("tr", {}, el("th", { textContent: k, scope: "row" }), el("td", { textContent: v ?? t("none"), className: v == null ? "muted" : "" })))));
+}
+
+function askCard() {
+  const box = el("section", { className: "ask" }, el("h2", { textContent: t("ask") }));
+  for (const q of record.questions) {
+    const div = el("div", { className: "question" }, el("div", { textContent: q[lang] }));
+    if (q.kind === "blocked") div.append(el("div", { className: "muted", textContent: t("blocked") }));
+    else if (q.options.length) q.options.forEach(o => div.append(el("label", {}, el("input", { type: q.kind === "confirm" ? "checkbox" : "radio", name: q.id, value: o.value }), o[lang])));
+    else div.append(el("label", {}, el("span", { className: "muted", textContent: t(q.kind === "code" ? "code" : "type") }), el("br"), el("input", { type: "text", name: q.id })));
+    if (q.kind === "confirm") div.append(el("div", { className: "muted", textContent: t("ifno") }));
+    box.append(div);
+  }
+  if (record.questions.some(q => q.kind !== "blocked")) {
+    const send = el("button", { textContent: t("send") });
+    send.onclick = () => { const answers = {};
+      box.querySelectorAll("input").forEach(i => { if (i.type === "text" ? i.value.trim() : i.checked) answers[i.name] = i.value.trim(); });
+      if (Object.keys(answers).length) call("/api/answer", { number: record.number, answers }, send); };
+    box.append(send);
+  }
+  return box;
+}
+
+function draftCard() {
+  const d = record.draft, cell = (v, c = "") => el("td", { textContent: v, className: c });
+  const table = el("table", {}, el("tr", {}, ...[["product", ""], ["qty", "n"], ["price", "n"], ["amount", "n"]].map(([k, c]) => el("th", { textContent: t(k), className: c }))),
+    ...d.lines.map(x => el("tr", {}, cell(`${x.name} (${x.code})`), cell(x.quantity.toLocaleString("en-US"), "n"), cell(num(x.unit_price), "n"), cell(num(x.amount), "n"))),
+    el("tr", {}, cell(t("goods")), cell(""), cell(""), cell(num(d.goods_total), "n")),
+    el("tr", {}, cell(`${d.freight.label} → ${d.place}`), cell(""), cell(""), cell(num(d.freight.amount), "n")),
+    el("tr", { className: "total" }, cell(`${t("total")} (${d.currency})`), cell(""), cell(""), cell(num(d.total), "n")));
+  return el("section", {}, el("h2", { textContent: `${t(record.status === "approved" ? "final" : "draft")} ${record.number}` }), el("p", { className: "muted", textContent: d.customer.name }), el("div", { className: "scroll" }, table),
+    el("p", { className: "files" }, ...record.files.map(f => el("a", { href: `/files/${record.number}/${f}`, target: "_blank", textContent: t(f) }))));
+}
+
+function approveCard() {
+  if (record.status === "approved") return el("section", { className: "done" }, el("h2", { textContent: t("done") }), el("div", { textContent: `${t("by")}: ${record.approved_by}, ${new Date(record.approved_at).toLocaleString(lang === "zh" ? "zh-TW" : "en-GB")}` }));
+  const name = el("input", { type: "text", placeholder: t("name"), ariaLabel: t("name") }), go = el("button", { textContent: t("approve") });
+  go.onclick = () => call("/api/approve", { number: record.number, name: name.value, fingerprint: record.fingerprint }, go);
+  return el("section", {}, el("h2", { textContent: t("approveHead") }), el("div", { className: "approve" }, name, go), el("p", { className: "muted", textContent: t("note") }));
+}
+
+function draw() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  $("lang").textContent = t("other");
+  if (reader) { $("reader").textContent = reader.is_ai ? reader.label : t("standin"); $("reader").className = reader.is_ai ? "" : "standin"; }
+  $("samples").replaceChildren(...SAMPLES[lang].map(s => el("button", { className: "sample", textContent: s, onclick: () => { $("message").value = s; $("message").focus(); } })));
+  if (record) $("result").replaceChildren(...(record.status === "questions" ? [askCard(), readCard()] : [draftCard(), approveCard(), readCard()]));
+}
+$("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; draw(); };
+$("start").onclick = e => call("/api/start", { message: $("message").value }, e.target);
+fetch("/api/reader").then(r => r.json()).then(r => { reader = r; draw(); });
+draw();
+</script>
+</body>
+</html>

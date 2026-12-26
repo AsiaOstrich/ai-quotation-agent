@@ -1,0 +1,27 @@
+{
+  "note": "Fictional rates in USD. They are not real DHL or shipping line prices.",
+  "courier": {
+    "label": "Air courier (DHL)",
+    "volume_divisor": 5000,
+    "max_kg": 300,
+    "fuel_percent": 18,
+    "zones": {
+      "EU": {"base": "35.00", "per_kg": "4.60", "valid_until": "2030-12-31"},
+      "NA": {"base": "35.00", "per_kg": "4.40", "valid_until": "2030-12-31"},
+      "OC": {"base": "38.00", "per_kg": "4.10", "valid_until": "2030-12-31"},
+      "AS": {"base": "25.00", "per_kg": "2.90", "valid_until": "2030-12-31"},
+      "ME": {"base": "40.00", "per_kg": "4.20", "valid_until": "2030-12-31"}
+    }
+  },
+  "sea": {
+    "label": "Sea freight (LCL)",
+    "min_revenue_tons": 1,
+    "ports": {
+      "Hamburg": {"per_revenue_ton": "95.00", "document_fee": "60.00", "valid_until": "2030-12-31"},
+      "Vancouver": {"per_revenue_ton": "110.00", "document_fee": "65.00", "valid_until": "2030-12-31"},
+      "Toronto": {"per_revenue_ton": "128.00", "document_fee": "65.00", "valid_until": "2026-11-30"},
+      "Sydney": {"per_revenue_ton": "70.00", "document_fee": "55.00", "valid_until": "2030-12-31"},
+      "Osaka": {"per_revenue_ton": "45.00", "document_fee": "50.00", "valid_until": "2030-12-31"}
+    }
+  }
+}
