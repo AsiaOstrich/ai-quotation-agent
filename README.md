@@ -21,21 +21,43 @@ When something is not clear, it stops and asks:
 
 You need Python 3.11 or later.
 
+Mac or Linux:
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-python -m quoting                # open http://127.0.0.1:8080
+python -m quoting
 ```
+
+Windows (PowerShell):
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m quoting
+```
+
+Then open http://127.0.0.1:8080
 
 This starts with a **stand-in that is not AI**. It uses keyword rules and only understands tidy sentences, like the ones on the page.
 
 To read messages with real AI, sign in to the Claude API and choose a [Claude model](https://platform.claude.com/docs/en/about-claude/models/overview):
 
+Mac or Linux:
+
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-export QUOTE_MODEL="your model ID"      # Windows: set QUOTE_MODEL=your model ID
+export QUOTE_MODEL="your model ID"
 python -m quoting
+```
+
+Windows (PowerShell):
+
+```powershell
+ant auth login   # or set $env:ANTHROPIC_API_KEY
+$env:QUOTE_MODEL = "your model ID"
+.venv\Scripts\python -m quoting
 ```
 
 Each message then costs a small API fee. Only the message goes to the API. ERP data and prices do not.
@@ -46,6 +68,8 @@ Each message then costs a small API fee. Only the message goes to the API. ERP d
 python -m pytest        # all tests
 python -m evals.run     # 56 test messages with saved AI answers
 ```
+
+On Windows, write `.venv\Scripts\python` in place of `python`.
 
 | Reader | Expected result | Wrong quotes |
 |---|---|---|
@@ -76,3 +100,7 @@ Read-only access is enough. The sample never writes to the ERP.
 - Real ERP, real DHL rates, email, and voice to text.
 - Login and user roles. The page opens only on your own computer.
 - Currencies other than USD, and discounts or total prices. It asks a person about these.
+
+## License
+
+[MIT](LICENSE). This is a demo and is not maintained.

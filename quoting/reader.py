@@ -63,6 +63,10 @@ class ReaderError(Exception):
     """The message could not be read. Nothing was created."""
 
 
+class SetupError(ReaderError):
+    """The key, model ID or account is wrong, so every message would fail."""
+
+
 class Reader(Protocol):
     label: str
     is_ai: bool
@@ -78,9 +82,11 @@ class ClaudeReader:
     def __init__(self, model: str | None = None, client=None):
         self.model = model or os.environ.get("QUOTE_MODEL")
         if not self.model:
-            raise ReaderError("Set QUOTE_MODEL to a Claude model ID. See the README.")
+            raise SetupError("Set QUOTE_MODEL to a Claude model ID. See the README.")
         import anthropic
 
+        self._setup_errors = (anthropic.BadRequestError, anthropic.AuthenticationError,
+                              anthropic.PermissionDeniedError, anthropic.NotFoundError)
         self._errors = (anthropic.APIError, ValueError)  # pydantic's ValidationError is a ValueError
         self._client = client or anthropic.Anthropic()
         self.label = f"Claude API ({self.model})"
@@ -94,6 +100,10 @@ class ClaudeReader:
                 messages=[{"role": "user", "content": message}],
                 output_format=QuoteRequest,
             )
+        except TypeError as e:  # the SDK raises this when it finds no key
+            raise SetupError("There is no API key. See the README.") from e
+        except self._setup_errors as e:
+            raise SetupError(f"The Claude API refused the request: {e.message}") from e
         except self._errors as e:
             raise ReaderError(f"The AI could not read the message: {type(e).__name__}") from e
         if response.stop_reason != "end_turn" or response.parsed_output is None:

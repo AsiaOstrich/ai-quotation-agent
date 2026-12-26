@@ -16,7 +16,7 @@ from quoting.engine import prepare
 from quoting.erp import JsonErp
 from quoting.freight import RateTable
 from quoting.numbers import date_in, days_in, numbers_in
-from quoting.reader import ClaudeReader, QuoteRequest, ReaderError, RecordedReader, RulesReader
+from quoting.reader import ClaudeReader, QuoteRequest, ReaderError, RecordedReader, RulesReader, SetupError
 from quoting.web import make_server
 
 ROOT = Path(__file__).parent.parent
@@ -256,7 +256,7 @@ def fake_api():
             body = json.dumps({"id": "msg_1", "type": "message", "role": "assistant", "model": "test-model",
                                "content": [{"type": "text", "text": reply["text"]}], "stop_reason": reply["stop"],
                                "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}}).encode()
-            self.send_response(200)
+            self.send_response(reply.get("status", 200))
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -288,6 +288,16 @@ def test_claude_reader_sends_the_message_and_reads_the_answer(fake_api):
         reply |= {"text": text, "stop": stop}
         with pytest.raises(ReaderError):
             reader.read(MAIN)
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_a_wrong_key_or_model_stops_at_once(fake_api, status):
+    import anthropic
+
+    url, _, reply = fake_api
+    reply |= {"text": "", "stop": "end_turn", "status": status}
+    with pytest.raises(SetupError):
+        ClaudeReader("test-model", anthropic.Anthropic(api_key="test", base_url=url)).read(MAIN)
 
 
 def test_claude_reader_needs_a_model_id(monkeypatch):

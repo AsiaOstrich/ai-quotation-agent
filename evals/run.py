@@ -16,7 +16,7 @@ from pathlib import Path
 from quoting.engine import prepare
 from quoting.erp import JsonErp
 from quoting.freight import RateTable
-from quoting.reader import SYSTEM_PROMPT, ClaudeReader, ReaderError, RecordedReader, RulesReader
+from quoting.reader import SYSTEM_PROMPT, ClaudeReader, ReaderError, RecordedReader, RulesReader, SetupError
 
 ROOT = Path(__file__).parent.parent
 RECORDED = ROOT / "evals" / "recorded_replies.json"
@@ -33,6 +33,8 @@ def load_cases() -> dict:
 def outcome(reader, message: str, today: date) -> dict:
     try:
         request = reader.read(message)
+    except SetupError:
+        raise
     except ReaderError as e:
         return {"ask": ["READER_FAILED"], "why": str(e)}
     result = prepare(request, message, {}, JsonErp(ROOT / "data/erp.json"), RateTable(ROOT / "data/freight.json"), today)
@@ -65,13 +67,16 @@ def main() -> int:
     else:
         try:
             reader = ClaudeReader() if args.reader == "claude" else RulesReader()
-        except ReaderError as e:
+        except SetupError as e:
             sys.exit(str(e))
 
     print(f"Reader: {reader.label}\n")
     grades = []
     for case in cases:
-        got = outcome(reader, case["message"], today)
+        try:
+            got = outcome(reader, case["message"], today)
+        except SetupError as e:
+            sys.exit(str(e))
         grades.append(grade(case["expect"], got))
         print(f"{case['id']:<22} {grades[-1]}")
         if grades[-1] != "pass":
