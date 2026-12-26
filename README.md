@@ -21,7 +21,12 @@ When something is not clear, it stops and asks:
 
 ## Run it
 
-You need Python 3.11 or later.
+You need Python 3.11 or later. First get the project:
+
+```bash
+git clone https://github.com/AsiaOstrich/ai-quotation-agent.git
+cd ai-quotation-agent
+```
 
 Mac or Linux:
 
@@ -72,7 +77,9 @@ python -m evals.run     # 56 test messages with saved AI answers
 python -m evals.run --replies evals/claude_code/round1.json   # each message read separately, 3 rounds
 ```
 
-On Windows, write `.venv\Scripts\python` in place of `python`.
+In a new terminal on Mac or Linux, run `source .venv/bin/activate` first. On Windows, write `.venv\Scripts\python` in place of `python`.
+
+Installed with the steps above and used by hand on macOS 27.3 (Apple M4, Python 3.15). The tests also ran on Linux with Python 3.11 and 3.13. Windows is not tested yet.
 
 ### New messages: the fairest result
 

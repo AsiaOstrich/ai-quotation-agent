@@ -21,7 +21,12 @@
 
 ## 怎麼執行
 
-需要 Python 3.11 以上。
+需要 Python 3.11 以上。先下載專案：
+
+```bash
+git clone https://github.com/AsiaOstrich/ai-quotation-agent.git
+cd ai-quotation-agent
+```
 
 Mac 或 Linux：
 
@@ -72,7 +77,9 @@ python -m evals.run     # 56 則測試訊息，使用存好的 AI 回答
 python -m evals.run --replies evals/claude_code/round1.json   # 每則分開讀的回答，共 3 輪
 ```
 
-在 Windows 上，請把 `python` 換成 `.venv\Scripts\python`。
+重新開啟終端機後，Mac 或 Linux 要先執行 `source .venv/bin/activate`。在 Windows 上，請把 `python` 換成 `.venv\Scripts\python`。
+
+已在 macOS 27.3（Apple M4、Python 3.15）照上面的步驟安裝並實際操作，在 Linux 用 Python 3.11 和 3.13 跑過測試。Windows 還沒測。
 
 ### 沒看過的新訊息：最公平的成績
 
