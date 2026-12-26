@@ -50,11 +50,21 @@ def test_stand_in_may_ask_too_much_but_never_makes_a_wrong_quote(case):
     assert grade(case["expect"], outcome(RulesReader(), case["message"], TODAY)) != "WRONG QUOTE"
 
 
-@pytest.mark.parametrize("path", sorted((RECORDED.parent / "claude_code").glob("*.json")), ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", sorted((RECORDED.parent / "claude_code").glob("round*.json")), ids=lambda p: p.stem)
 def test_messages_read_separately_never_make_a_wrong_quote(path):
     reader = RecordedReader(path, {i: c["message"] for i, c in CASES.items()})
     grades = {i: grade(c["expect"], outcome(reader, c["message"], TODAY)) for i, c in CASES.items()}
     assert "WRONG QUOTE" not in grades.values()
+
+
+def test_unseen_messages_make_no_wrong_quote_and_miss_no_question():
+    cases = load_cases(ROOT / "evals/cases_new.json")["cases"]
+    reader = RecordedReader(RECORDED.parent / "claude_code/new_messages.json", {c["id"]: c["message"] for c in cases})
+    for c in cases:
+        got = outcome(reader, c["message"], TODAY)
+        assert "READER_FAILED" not in got.get("ask", [])
+        assert grade(c["expect"], got) != "WRONG QUOTE"
+        assert set(c["expect"].get("ask", [])) <= set(got.get("ask", []))
 
 
 def test_saved_answers_belong_to_the_current_prompt():

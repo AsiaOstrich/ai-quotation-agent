@@ -74,6 +74,28 @@ python -m evals.run --replies evals/claude_code/round1.json   # each message rea
 
 On Windows, write `.venv\Scripts\python` in place of `python`.
 
+### New messages: the fairest result
+
+Another AI, which had not seen the program or the older messages, wrote 40 new messages from the business rules. The messages and expected results went into git before the first run. The program was not changed for them afterwards.
+
+| | First run |
+|---|---|
+| Wrong quotes | 0 of 40 |
+| Needed questions asked | 16 of 16 |
+| Complete messages that went straight to a draft | 13 of 24 |
+| Exactly as expected | 28 of 40 |
+
+In short: **no wrong quote in these 40, but about half of the complete messages got an extra question.** All 12 misses were extra questions:
+
+- 4 came from numbers in small talk, a numbered list, or an old quantity the boss had changed, such as "extension 308". The check for missed words caused these. Without it the result is 32 of 40, also with no wrong quote. So in this set it only added questions and caught no error. I keep it because a wrong price costs more than one more question.
+- 2 gave the quantity in cartons, such as "20 cartons of 50".
+- 1 was an English date, "15 January 2027".
+- 5 were typing mistakes, spoken wording, or a question that was not needed.
+
+Grade it again with `python -m evals.run --cases evals/cases_new.json --replies evals/claude_code/new_messages.json`
+
+### The 56 messages used during development
+
 | Reader | Expected result | Wrong quotes |
 |---|---|---|
 | Claude Opus 5.6, each message read separately, round 1 | 53 of 56 | 0 |
@@ -94,9 +116,9 @@ Every miss was **an extra question**. No needed question was left out:
 
 Please read these numbers with care:
 
-- **The test set is small, and I improved the program with it.** The fairest check is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10, and also 8 in each of the three separate rounds. The other 2 are expected to get a question, so the table counts them as correct.
+- **The test sets are small. AI wrote all the messages, not real owners.** I also improved the program with these 56. A fairer part is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10, and also 8 in each of the three separate rounds. The other 2 are expected to get a question, so the table counts them as correct.
 - **Zero wrong quotes is not a guarantee.** The code checks the figures the AI reads. It also looks for what the AI may have missed: unused numbers, other currencies, another way of shipping, and orders such as "send it now". I broke the AI's answers on purpose in 8 ways, and each time the system stopped to ask. But this uses fixed word lists. It can miss other wording, such as a product with no number.
-- **The check for missed words was added after the 3 rounds.** Grading the same saved answers again still gives 53, 54 and 53, with no more extra questions. I also adjusted the check with these 56 messages, so new messages may get more questions.
+- **The check for missed words was added after the 3 rounds.** Grading the same saved answers again still gives 53, 54 and 53, with no more extra questions. I also adjusted the check with these 56 messages, and the new messages above show how often it asks too much.
 - **The live API connection is not tested.** The answers come from a real Claude model with the same prompt, but not through the API code here. Claude Code also adds a little information about its environment, and may handle the answer format differently. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
 
 ## Where the price advice comes from
