@@ -20,7 +20,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from evals.run import load_cases, prompt_id
+from evals.run import CASES, load_cases, prompt_id
 from quoting.reader import SYSTEM_PROMPT, QuoteRequest
 
 TRIES = 3
@@ -62,6 +62,7 @@ def ask(message: str, model: str, effort: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--cases", type=Path, default=CASES)
     parser.add_argument("--model", default="claude-opus-5-6")
     parser.add_argument("--effort", default="high")
     parser.add_argument("--parallel", type=int, default=4)
@@ -69,7 +70,7 @@ def main() -> int:
     if args.output.exists():
         sys.exit(f"{args.output} exists. Saved answers are never overwritten.")
 
-    cases = load_cases()["cases"]
+    cases = load_cases(args.cases)["cases"]
     version = subprocess.run(["claude", "--version"], capture_output=True, encoding="utf-8", check=True).stdout.strip()
     with ThreadPoolExecutor(args.parallel) as pool:
         results = dict(zip([c["id"] for c in cases],

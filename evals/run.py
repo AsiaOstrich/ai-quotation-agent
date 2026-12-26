@@ -1,4 +1,4 @@
-"""Run the evaluation: python -m evals.run [--reader recorded|claude|rules] [--replies FILE]
+"""Run the evaluation: python -m evals.run [--reader recorded|claude|rules] [--replies FILE] [--cases FILE]
 
 recorded: saved answers from a real Claude model. No API key needed.
           --replies picks another file, for example evals/claude_code/round1.json
@@ -20,6 +20,7 @@ from quoting.freight import RateTable
 from quoting.reader import SYSTEM_PROMPT, ClaudeReader, ReaderError, RecordedReader, RulesReader, SetupError
 
 ROOT = Path(__file__).parent.parent
+CASES = ROOT / "evals" / "cases.json"
 RECORDED = ROOT / "evals" / "recorded_replies.json"
 
 
@@ -27,8 +28,8 @@ def prompt_id() -> str:
     return hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]
 
 
-def load_cases() -> dict:
-    return json.loads((ROOT / "evals" / "cases.json").read_text(encoding="utf-8"))
+def load_cases(path: Path = CASES) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def outcome(reader, message: str, today: date) -> dict:
@@ -59,8 +60,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reader", choices=["recorded", "claude", "rules"], default="recorded")
     parser.add_argument("--replies", type=Path, default=RECORDED, help="saved answers for --reader recorded")
+    parser.add_argument("--cases", type=Path, default=CASES, help="test messages with their expected results")
     args = parser.parse_args()
-    data = load_cases()
+    data = load_cases(args.cases)
     cases, today = data["cases"], date.fromisoformat(data["today"])
     if args.reader == "recorded":
         if json.loads(args.replies.read_text(encoding="utf-8"))["prompt_id"] != prompt_id():
