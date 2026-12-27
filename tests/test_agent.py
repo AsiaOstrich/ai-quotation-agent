@@ -2,6 +2,7 @@ import json
 import threading
 from datetime import date, timedelta
 from decimal import Decimal
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -337,6 +338,33 @@ def test_file_names_cannot_leave_the_folder(tmp_path):
 
 
 # --- web page -----------------------------------------------------------------
+
+@pytest.mark.parametrize("host, allowed", [
+    ("127.0.0.1", True), ("127.0.0.1:8080", True), ("localhost:8080", True), ("LOCALHOST", True),
+    ("evil.example", False), ("evil.example:8080", False), ("127.0.0.1.evil.example", False),
+    ("localhost.evil.example:8080", False), ("", False), (None, False),
+])
+def test_web_answers_only_to_this_computers_names(tmp_path, host, allowed):
+    """Another site can point its own name at 127.0.0.1. The browser then sends that name as the Host."""
+    server = make_server(desk(tmp_path), 0)
+    threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+    try:
+        for method, path in (("GET", "/"), ("GET", "/api/reader"), ("GET", "/files/x/quotation.pdf"), ("POST", "/api/start")):
+            body = json.dumps({"message": MAIN}).encode() if method == "POST" else b""
+            c = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            c.putrequest(method, path, skip_host=True)
+            if host is not None:
+                c.putheader("Host", host)
+            c.putheader("Content-Type", "application/json")
+            c.putheader("Content-Length", str(len(body)))
+            c.endheaders(body)
+            assert (c.getresponse().status != 403) == allowed, (method, path)
+            c.close()
+        assert any(tmp_path.iterdir()) == allowed
+    finally:
+        server.shutdown()
+        server.server_close()
+
 
 def test_web_flow(tmp_path):
     server = make_server(desk(tmp_path), 0)
