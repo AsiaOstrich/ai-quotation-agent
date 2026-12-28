@@ -12,6 +12,7 @@ import pytest
 from openpyxl import load_workbook
 
 from evals.run import RECORDED, grade, load_cases, outcome, prompt_id
+from quoting import missed
 from quoting.desk import DeskError, QuoteDesk
 from quoting.engine import prepare
 from quoting.erp import JsonErp
@@ -137,6 +138,30 @@ def test_what_the_ai_left_out_becomes_a_question(case, change, code):
     change(reply)
     result = prepare(QuoteRequest.model_validate(reply), message, {}, ERP, RATES, TODAY)
     assert result.draft is None and code in [q.code for q in result.questions]
+
+
+@pytest.mark.parametrize("extra", [
+    "customer in Europe", "a European buyer", "for the audio shop", "he expressed interest", "they expressly agreed", "Expression of interest",
+])
+def test_a_code_inside_another_word_is_not_a_currency_or_freight(extra):
+    message = f"{MAIN}. {extra}"
+    assert missed.currencies(message, RECORDED_READER.read(MAIN)) == {"USD"}
+    assert missed.freight_modes(message) == {"sea"}
+    assert prepare(RECORDED_READER.read(MAIN), message, {}, ERP, RATES, TODAY).draft
+
+
+@pytest.mark.parametrize("text, code", [
+    ("USD3.90", "USD"), ("3.90USD", "USD"), ("usd 3.90", "USD"), ("一個USD3.90海運", "USD"), ("US$3.90", "USD"), ("(EUR)", "EUR"),
+    ("EUR3.90", "EUR"), ("3.90EUR", "EUR"), ("3.90 eur each", "EUR"), ("€3.90", "EUR"), ("5 euro", "EUR"), ("5 Euros each", "EUR"),
+    ("AUD4", "AUD"), ("4AUD", "AUD"), ("A$4", "AUD"), ("AU$4", "AUD"), ("CA$4", "CAD"), ("NT$90", "TWD"), ("RMB20", "CNY"), ("HK$30", "HKD"),
+])
+def test_a_real_currency_is_still_found(text, code):
+    assert missed.currencies(text, QuoteRequest.model_validate(RECORDED_READER.read(MAIN).model_dump() | {"other_requests": []})) == {code}
+
+
+@pytest.mark.parametrize("text", ["express", "by Express.", "走express", "express快遞", "2 express cartons", "DHL", "by air"])
+def test_real_courier_words_are_still_found(text):
+    assert missed.freight_modes(text) == {"courier"}
 
 
 def test_a_person_can_say_an_unused_number_does_not_matter():

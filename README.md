@@ -83,7 +83,7 @@ Installed with the steps above and used by hand on macOS 27.3 (Apple M4, Python 
 
 ### New messages: the fairest result
 
-Another AI, which had not seen the program or the older messages, wrote 40 new messages from the business rules. The messages and expected results went into git before the first run. The program was not changed for them afterwards.
+Another AI, which had not seen the program or the older messages, wrote 40 new messages from the business rules. The messages and expected results went into git before the first run. The program was not changed for them afterwards. A later fix stopped false currency and courier matches, such as "Europe" read as euro. Grading the same saved answers again gave the same result for every message.
 
 | | First run |
 |---|---|
@@ -125,6 +125,9 @@ Please read these numbers with care:
 
 - **The test sets are small. AI wrote all the messages, not real owners.** I also improved the program with these 56. A fairer part is the last 16 messages, on the first try. They were written by another AI that had not seen the program. There was no wrong quote. 5 of the 10 complete messages went straight to a draft. The other 5 got an extra question. After improvements it is 8 of 10, and also 8 in each of the three separate rounds. The other 2 are expected to get a question, so the table counts them as correct.
 - **Zero wrong quotes is not a guarantee.** The code checks the figures the AI reads. It also looks for what the AI may have missed: unused numbers, other currencies, another way of shipping, and orders such as "send it now". I broke the AI's answers on purpose in 8 ways, and each time the system stopped to ask. But this uses fixed word lists. It can miss other wording, such as a product with no number.
+- **The code cannot catch two known kinds of AI misreading. The draft is then wrong.** I reproduced both, so compare the draft with the message before you approve:
+  - The message has two products, and the AI swaps their quantities or prices. Every number is in the message, so the code cannot see that it belongs to the other product.
+  - The AI leaves out a product, and a word such as "sorry" or 「不是」 comes after it. The code takes the earlier numbers as corrected ones and may not ask.
 - **The check for missed words was added after the 3 rounds.** Grading the same saved answers again still gives 53, 54 and 53, with no more extra questions. I also adjusted the check with these 56 messages, and the new messages above show how often it asks too much.
 - **The live API connection is not tested.** The answers come from a real Claude model with the same prompt, but not through the API code here. Claude Code also adds a little information about its environment, and may handle the answer format differently. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
 

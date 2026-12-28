@@ -12,11 +12,19 @@ from decimal import Decimal
 from .numbers import number_spans
 from .reader import QuoteRequest
 
+
+def _word(codes: str) -> str:
+    """English codes with no letter next to them: "USD3.90" counts, the "eur" in "Europe" does not."""
+    return rf"(?<![A-Za-z])(?:{codes})(?![A-Za-z])"
+
+
 CURRENCY = {
-    "USD": r"美金|美元|USD|US\$", "EUR": r"歐元|EUR|€", "TWD": r"台幣|臺幣|TWD|NTD|NT\$", "JPY": r"日圓|日幣|JPY",
-    "CNY": r"人民幣|CNY|RMB", "GBP": r"英鎊|GBP|£", "AUD": r"澳幣|AUD|AU\$|A\$", "CAD": r"加幣|CAD|CA\$|C\$", "HKD": r"港幣|HKD|HK\$",
+    "USD": r"美金|美元|" + _word(r"USD|US\$"), "EUR": r"歐元|€|" + _word(r"EUR|euros?"),
+    "TWD": r"台幣|臺幣|" + _word(r"TWD|NTD|NT\$"), "JPY": r"日圓|日幣|" + _word("JPY"),
+    "CNY": r"人民幣|" + _word("CNY|RMB"), "GBP": r"英鎊|£|" + _word("GBP"),
+    "AUD": r"澳幣|" + _word(r"AUD|AU\$|A\$"), "CAD": r"加幣|" + _word(r"CAD|CA\$|C\$"), "HKD": r"港幣|" + _word(r"HKD|HK\$"),
 }
-FREIGHT = {"courier": r"DHL|快遞|空運|courier|express|by air", "sea": r"海運|船運|走船|\bsea\b"}
+FREIGHT = {"courier": r"DHL|快遞|空運|courier|by air|" + _word("express"), "sea": r"海運|船運|走船|\bsea\b"}
 NOT = r"(?:不要|不用|不走|別|\bnot\s+(?:by\s+)?|\bno\s+)\s*"
 CORRECTION = re.compile(r"不對|不是|說錯|更正|改成|改了|no,?\s+wait|actually|correction|\bI mean\b|make that|sorry", re.I)
 VALID = re.compile(r"有效|效期|\bvalid\b|\bvalidity\b", re.I)
