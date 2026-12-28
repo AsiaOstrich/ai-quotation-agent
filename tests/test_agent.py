@@ -342,6 +342,38 @@ def test_check_sheet_shows_where_each_figure_came_from(tmp_path):
     assert ("item1.price", "3.90", "message: 三塊九美金") in [x[:3] for x in rows]
 
 
+def money_cells(book):
+    """Every price and amount in the check sheet, but not the quantities, weights or percentages."""
+    prices, freight, advice = book["2 Prices"], book["3 Freight"], book["4 Price advice"]
+    cells = [row[i] for row in prices.iter_rows(min_row=3) for i in (3, 4, 5, 7)]
+    cells += [row[1] for row in freight.iter_rows(min_row=3) if str(row[0].value).endswith("(USD)")]
+    cells += [row[2] for row in advice.iter_rows(min_row=3)]
+    return [c for c in cells if c.value is not None]
+
+
+def test_check_sheet_money_shows_two_decimals_and_stays_a_number(tmp_path):
+    d = desk(tmp_path)
+    r = d.start(MAIN)
+    book = load_workbook(d.file(r["number"], "check-sheet.xlsx"))
+    cells = money_cells(book)
+    assert len(cells) > 10
+    for c in cells:
+        assert c.data_type == "n" and isinstance(c.value, (int, float)), c.coordinate  # Excel can add it up
+        assert c.number_format == "#,##0.00######", c.coordinate  # 3.90, and 3.905 is not shown as 3.91
+    prices = book["2 Prices"]
+    assert prices["D3"].value == 3.9 and prices["H3"].value == prices["H4"].value == 4680
+    others = [prices["C3"], prices["G3"], *book["3 Freight"][3][1:4]]
+    assert [c.number_format for c in others] == ["General"] * 5  # not money
+
+
+def test_check_sheet_keeps_a_third_decimal_in_a_unit_price(tmp_path):
+    d = desk(tmp_path)
+    r = d.start(CASES["ask_no_price"]["message"])
+    r = d.answer(r["number"], {"item1.price": "4.055"})
+    cell = load_workbook(d.file(r["number"], "check-sheet.xlsx"))["2 Prices"]["D3"]
+    assert cell.value == 4.055 and cell.number_format == "#,##0.00######"
+
+
 def test_message_words_never_become_a_spreadsheet_formula(tmp_path):
     message = '=HYPERLINK("http://x.example") ' + MAIN
 
