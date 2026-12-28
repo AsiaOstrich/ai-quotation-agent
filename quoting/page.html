@@ -23,7 +23,8 @@ button:disabled { opacity:.55; cursor:default }
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid #7fb8b6; outline-offset:1px }
 .muted { color:var(--muted); font-size:13.5px }
 table { width:100%; border-collapse:collapse } th { text-align:left; font-size:13px; color:var(--muted); font-weight:600 }
-th, td { padding:7px 8px 7px 0; border-bottom:1px solid var(--line); vertical-align:top } .n { text-align:right; font-variant-numeric:tabular-nums; padding-right:0 }
+th, td { padding:7px 8px 7px 0; border-bottom:1px solid var(--line); vertical-align:top } .n { text-align:right; font-variant-numeric:tabular-nums; padding-left:16px; padding-right:0 } td.n { white-space:nowrap }
+@media (max-width:400px) { .n { padding-left:8px } }
 tr.total td { font-weight:700; border-bottom:0; font-size:17px }
 .scroll { overflow-x:auto }
 .ask { border-left:4px solid var(--ask) } .question { padding:12px 0; border-top:1px solid var(--line) } .question:first-of-type { border-top:0; padding-top:0 }

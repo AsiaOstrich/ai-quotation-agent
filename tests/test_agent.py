@@ -1,4 +1,7 @@
 import json
+import re
+import select
+import socket
 import threading
 from datetime import date, timedelta
 from decimal import Decimal
@@ -389,6 +392,37 @@ def test_web_answers_only_to_this_computers_names(tmp_path, host, allowed):
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.mark.parametrize("host, kind, length, status", [
+    ("evil.example", "application/json", 50, 403), ("127.0.0.1", "text/plain", 50, 415),
+    ("127.0.0.1", "application/json", 30_000, 413), ("127.0.0.1", "application/json", -1, 400),
+    ("127.0.0.1", "application/json", "x", 400),
+])
+def test_a_refused_request_still_gets_its_whole_answer(tmp_path, host, kind, length, status):
+    """The server closed the connection before it read the message. On Windows the answer was then sometimes lost."""
+    server = make_server(desk(tmp_path), 0)
+    threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+    try:
+        with socket.create_connection(("127.0.0.1", server.server_port), timeout=5) as s:
+            s.sendall(f"POST /api/start HTTP/1.1\r\nHost: {host}\r\nContent-Type: {kind}\r\nContent-Length: {length}\r\n\r\n".encode())
+            if isinstance(length, int) and length > 0:
+                assert not select.select([s], [], [], 0.2)[0], "answered before the message was read"
+                s.sendall(b"x" * length)
+            answer = b""
+            while part := s.recv(4096):
+                answer += part
+        assert answer.split()[1] == str(status).encode()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_numbers_in_the_draft_table_do_not_touch():
+    """In a narrow window 1,200 and 3.90 were shown as "1,2003.90". This checks the style only, not a real browser."""
+    page = (ROOT / "quoting/page.html").read_text(encoding="utf-8")
+    style = re.search(r"(?<=\s)\.n \{([^}]*)\}", page)[1]
+    assert int(re.search(r"padding-left:(\d+)px", style)[1]) >= 8
 
 
 def test_web_flow(tmp_path):
