@@ -1,4 +1,5 @@
 import json
+import re
 import threading
 from datetime import date, timedelta
 from decimal import Decimal
@@ -389,6 +390,13 @@ def test_web_answers_only_to_this_computers_names(tmp_path, host, allowed):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_numbers_in_the_draft_table_do_not_touch():
+    """In a narrow window 1,200 and 3.90 were shown as "1,2003.90". This checks the style only, not a real browser."""
+    page = (ROOT / "quoting/page.html").read_text(encoding="utf-8")
+    style = re.search(r"(?<=\s)\.n \{([^}]*)\}", page)[1]
+    assert int(re.search(r"padding-left:(\d+)px", style)[1]) >= 8
 
 
 def test_web_flow(tmp_path):
