@@ -79,7 +79,7 @@ python -m evals.run --replies evals/claude_code/round1.json   # 每則分開讀�
 
 重新開啟終端機後，Mac 或 Linux 要先執行 `source .venv/bin/activate`。在 Windows 上，請把 `python` 換成 `.venv\Scripts\python`。
 
-已在 macOS 27.3（Apple M4、Python 3.15）照上面的步驟安裝並實際操作，也在 Windows 11（Python 3.14）照步驟安裝並實際操作中英文頁面，並在 Linux 用 Python 3.11 和 3.13 跑過測試。核對表已在 macOS 和 Windows 用 Excel 打開檢查過。Windows 上還沒測：真正的 AI 讀取。
+已在 macOS 27.3（Apple M4、Python 3.15）照上面的步驟安裝並實際操作，也在 Windows 11（Python 3.14）照步驟安裝並實際操作中英文頁面，並在 Linux 用 Python 3.11 和 3.13 跑過測試。核對表已在 macOS 和 Windows 用 Excel 打開檢查過。所有系統都還沒測：透過 API 用真正的 AI 讀取。
 
 ### 沒看過的新訊息：最公平的成績
 
