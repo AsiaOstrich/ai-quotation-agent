@@ -8,6 +8,8 @@ from .desk import DeskError, QuoteDesk
 from .reader import ReaderError
 
 PAGE = Path(__file__).with_name("page.html")
+MAX_MESSAGE = 20_000  # bytes
+MAX_READ = 1_000_000  # read this much of a refused message, so the browser gets the answer
 HOSTS = ("127.0.0.1", "localhost")
 TYPES = {".pdf": "application/pdf", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 
@@ -40,16 +42,21 @@ def make_server(desk: QuoteDesk, port: int) -> ThreadingHTTPServer:
                 self._json(404, {"error": "Not found."})
 
         def do_POST(self) -> None:
+            # Read the message before any answer. Windows drops the answer if we close with unread data.
+            try:
+                size = max(0, int(self.headers.get("Content-Length", 0)))
+            except ValueError:
+                size = 0
+            data = self.rfile.read(min(size, MAX_READ))
             if not self._is_local():
                 return
             # A page on another site cannot send this header, so it cannot press our buttons.
             if self.headers.get("Content-Type") != "application/json":
                 return self._json(415, {"error": "Send JSON."})
             try:
-                size = int(self.headers.get("Content-Length", 0))
-                if size > 20_000:
+                if size > MAX_MESSAGE:
                     return self._json(413, {"error": "The message is too long."})
-                body = json.loads(self.rfile.read(size))
+                body = json.loads(data)
                 if self.path == "/api/start":
                     record = desk.start(body["message"])
                 elif self.path == "/api/answer":
