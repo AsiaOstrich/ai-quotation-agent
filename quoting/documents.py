@@ -30,6 +30,11 @@ def _unit(x: str) -> str:
     return f"{value:,.{places}f}"
 
 
+class _Money(float):
+    """A price or amount in the check sheet: still a number, so Excel can add it up."""
+    FORMAT = "#,##0.00######"  # the same rule as _unit
+
+
 def _day(iso: str) -> str:
     d = date.fromisoformat(iso)
     return f"{d.day} {d:%B %Y}"
@@ -131,6 +136,8 @@ def write_check_sheet(record: dict, path: Path) -> None:
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
                 if isinstance(cell.value, str):
                     cell.data_type = "s"  # words from a message are never a formula
+                elif isinstance(cell.value, _Money):
+                    cell.number_format = _Money.FORMAT
         for cell in ws[2]:
             cell.font = Font(bold=True, color="FFFFFF")
             cell.fill = PatternFill("solid", fgColor="0F5C5C")
@@ -148,26 +155,26 @@ def write_check_sheet(record: dict, path: Path) -> None:
     ])
     sheet("2 Prices", [14, 36, 10, 12, 12, 13, 13, 14], [
         ["Code", "Product", "Quantity", "Unit price", "List price", "Lowest price", "Vs list (%)", "Amount"],
-        *[[x["code"], x["name"], x["quantity"], float(x["unit_price"]), float(x["list_price"]), float(x["floor_price"]),
-           round(float((Decimal(x["unit_price"]) / Decimal(x["list_price"]) - 1) * 100), 1), float(x["amount"])]
+        *[[x["code"], x["name"], x["quantity"], _Money(x["unit_price"]), _Money(x["list_price"]), _Money(x["floor_price"]),
+           round(float((Decimal(x["unit_price"]) / Decimal(x["list_price"]) - 1) * 100), 1), _Money(x["amount"])]
           for x in draft["lines"]],
-        ["", "Goods total", "", "", "", "", "", float(draft["goods_total"])],
+        ["", "Goods total", "", "", "", "", "", _Money(draft["goods_total"])],
     ])
     freight = draft["freight"]
     sheet("3 Freight", [26, 16, 14, 14, 60], [
         ["Item", "Cartons", "Weight (kg)", "CBM", "How it was worked out"],
         *[[x["code"], x["cartons"], float(x["kg"]), float(x["cbm"]), ""] for x in draft["lines"]],
         [f"{freight['label']} to {draft['place']}", "", "", "", freight["working"]],
-        ["Freight (USD)", float(freight["amount"]), "", "", ""],
-        ["Total (USD)", float(draft["total"]), "", "", ""],
+        ["Freight (USD)", _Money(freight["amount"]), "", "", ""],
+        ["Total (USD)", _Money(draft["total"]), "", "", ""],
     ])
     if record.get("advice"):
         rows = [["Code", "What", "Price", "Reason or source"]]
         for a in record["advice"]:
-            rows += [[a["code"], f"Option: {o['key']}", float(o["price"]), o["en"]] for o in a["options"]]
-            rows += [[a["code"], f"Competitor: {c['company']}", float(c["price"]),
+            rows += [[a["code"], f"Option: {o['key']}", _Money(o["price"]), o["en"]] for o in a["options"]]
+            rows += [[a["code"], f"Competitor: {c['company']}", _Money(c["price"]),
                       f"{c['date']}, {c['source']}" + ("" if c["usable"] else f". Not compared: {c['en']}")] for c in a["competitors"]]
-            rows += [[a["code"], f"Tip: {t['en'][0]}", float(t["price"]) if t["price"] else "", f"{t['en'][1]} {t['en'][2]} {t['source']}"]
+            rows += [[a["code"], f"Tip: {t['en'][0]}", _Money(t["price"]) if t["price"] else "", f"{t['en'][1]} {t['en'][2]} {t['source']}"]
                      for t in a["tips"]]
         sheet("4 Price advice", [14, 44, 10, 90], rows)
     book.save(path)
