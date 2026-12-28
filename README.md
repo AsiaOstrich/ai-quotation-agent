@@ -79,7 +79,7 @@ python -m evals.run --replies evals/claude_code/round1.json   # each message rea
 
 In a new terminal on Mac or Linux, run `source .venv/bin/activate` first. On Windows, write `.venv\Scripts\python` in place of `python`.
 
-Installed with the steps above and used by hand on macOS 27.3 (Apple M4, Python 3.15). Also installed with the steps above and used by hand on Windows 11 (Python 3.14), with the Chinese page. The tests also ran on Linux with Python 3.11 and 3.13. Not tested on Windows yet: the check sheet in Excel, the English page, phone width, and reading with real AI.
+Installed with the steps above and used by hand on macOS 27.3 (Apple M4, Python 3.15). Also installed with the steps above and used by hand on Windows 11 (Python 3.14), with the Chinese and English pages. The tests also ran on Linux with Python 3.11 and 3.13. Not tested on Windows yet: the check sheet in Excel, and reading with real AI.
 
 ### New messages: the fairest result
 
