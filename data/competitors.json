@@ -1,0 +1,13 @@
+{
+  "note": "Fictional. These companies, prices and sources do not exist. A person keeps this list. Nothing is collected from the web.",
+  "max_age_days": 180,
+  "prices": [
+    {"product": "TB-500-BLU", "company": "Mockingbird Demo Trading", "price": "3.95", "currency": "USD", "date": "2026-11-18", "source": "Customer showed their offer (fictional)", "freight_included": false, "difference": null},
+    {"product": "TB-500-BLU", "company": "Papermoon Demo Homeware", "price": "4.15", "currency": "USD", "date": "2026-10-07", "source": "Trade fair price list (fictional)", "freight_included": false, "difference": null},
+    {"product": "TB-500-BLU", "company": "Tin Kite Demo Supply", "price": "3.35", "currency": "USD", "date": "2026-11-02", "source": "Trade fair price list (fictional)", "freight_included": false, "difference": {"zh": "單層杯身，不保溫", "en": "single wall, not insulated"}},
+    {"product": "TB-500-WHT", "company": "Papermoon Demo Homeware", "price": "4.10", "currency": "USD", "date": "2026-10-07", "source": "Trade fair price list (fictional)", "freight_included": false, "difference": null},
+    {"product": "TB-750-BLU", "company": "Mockingbird Demo Trading", "price": "4.70", "currency": "USD", "date": "2025-12-03", "source": "Customer showed their offer (fictional)", "freight_included": false, "difference": null},
+    {"product": "LB-900-GRN", "company": "Tin Kite Demo Supply", "price": "6.40", "currency": "USD", "date": "2026-09-22", "source": "Distributor email (fictional)", "freight_included": false, "difference": null},
+    {"product": "CT-SET3", "company": "Papermoon Demo Homeware", "price": "2.45", "currency": "USD", "date": "2026-10-07", "source": "Trade fair price list (fictional)", "freight_included": true, "difference": null}
+  ]
+}

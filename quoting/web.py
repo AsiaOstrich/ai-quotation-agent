@@ -8,12 +8,23 @@ from .desk import DeskError, QuoteDesk
 from .reader import ReaderError
 
 PAGE = Path(__file__).with_name("page.html")
+HOSTS = ("127.0.0.1", "localhost")
 TYPES = {".pdf": "application/pdf", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 
 
 def make_server(desk: QuoteDesk, port: int) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
+        def _is_local(self) -> bool:
+            # Another site can point its own name at 127.0.0.1 to read our data. The browser still sends that name here.
+            if self.headers.get("Host", "").rsplit(":", 1)[0].lower() in HOSTS:
+                return True
+            self.close_connection = True
+            self._json(403, {"error": "Open this page at http://127.0.0.1 on this computer."})
+            return False
+
         def do_GET(self) -> None:
+            if not self._is_local():
+                return
             parts = self.path.split("?")[0].strip("/").split("/")
             if parts == [""]:
                 self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
@@ -29,6 +40,8 @@ def make_server(desk: QuoteDesk, port: int) -> ThreadingHTTPServer:
                 self._json(404, {"error": "Not found."})
 
         def do_POST(self) -> None:
+            if not self._is_local():
+                return
             # A page on another site cannot send this header, so it cannot press our buttons.
             if self.headers.get("Content-Type") != "application/json":
                 return self._json(415, {"error": "Send JSON."})
@@ -46,7 +59,7 @@ def make_server(desk: QuoteDesk, port: int) -> ThreadingHTTPServer:
                 else:
                     return self._json(404, {"error": "Not found."})
             except (DeskError, ReaderError) as e:
-                return self._json(400, {"error": str(e)})
+                return self._json(400, {"error": str(e), "record": getattr(e, "record", None)})
             except (KeyError, TypeError, ValueError, AttributeError):
                 return self._json(400, {"error": "The request is not complete."})
             self._json(200, record)

@@ -161,4 +161,13 @@ def write_check_sheet(record: dict, path: Path) -> None:
         ["Freight (USD)", float(freight["amount"]), "", "", ""],
         ["Total (USD)", float(draft["total"]), "", "", ""],
     ])
+    if record.get("advice"):
+        rows = [["Code", "What", "Price", "Reason or source"]]
+        for a in record["advice"]:
+            rows += [[a["code"], f"Option: {o['key']}", float(o["price"]), o["en"]] for o in a["options"]]
+            rows += [[a["code"], f"Competitor: {c['company']}", float(c["price"]),
+                      f"{c['date']}, {c['source']}" + ("" if c["usable"] else f". Not compared: {c['en']}")] for c in a["competitors"]]
+            rows += [[a["code"], f"Tip: {t['en'][0]}", float(t["price"]) if t["price"] else "", f"{t['en'][1]} {t['en'][2]} {t['source']}"]
+                     for t in a["tips"]]
+        sheet("4 Price advice", [14, 44, 10, 90], rows)
     book.save(path)

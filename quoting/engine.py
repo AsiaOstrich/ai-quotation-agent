@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
+from . import missed
 from .erp import ErpClient, Match
 from .freight import CENT, Load, RateTable, load_of, money
 from .numbers import date_in, days_in, numbers_in
@@ -34,6 +35,8 @@ class Question:
 class Result:
     questions: list[Question]
     draft: dict | None
+    # Products we are sure about, for the internal price advice. Not part of the quotation.
+    items: list[dict] = field(default_factory=list)
 
 
 class _Checker:
@@ -106,11 +109,13 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
         c.ask("customer.status", "CUSTOMER_HOLD", "blocked",
               f"{customer['name']} 在 ERP 裡是暫停交易。請先在 ERP 解除，再重新報價。",
               f"{customer['name']} is on hold in the ERP. Release it in the ERP first, then start again.")
-    wrong_currency = bool(customer and request.currency and request.currency.upper() != customer["currency"])
+    heard = missed.currencies(message, request) | ({request.currency.upper()} if request.currency else set())
+    other_currency = ", ".join(sorted(heard - {customer["currency"]})) if customer else ""
+    wrong_currency = bool(other_currency)
     if wrong_currency:
         c.ask("currency", "CURRENCY_MISMATCH", "blocked",
-              f"訊息說 {request.currency}，但這家客戶在 ERP 用 {customer['currency']} 報價。請改訊息裡的價格和幣別。",
-              f"The message says {request.currency}, but the ERP quotes this customer in {customer['currency']}. "
+              f"訊息說 {other_currency}，但這家客戶在 ERP 用 {customer['currency']} 報價。請改訊息裡的價格和幣別。",
+              f"The message says {other_currency}, but the ERP quotes this customer in {customer['currency']}. "
               "Change the price and currency in the message.")
     if customer:
         c.note("currency", customer["currency"], "message" if request.currency else "ERP customer record")
@@ -120,6 +125,7 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
         c.ask("items", "ITEMS_MISSING", "blocked", "訊息裡沒有產品。請補上產品和數量。",
               "There is no product in the message. Add the product and quantity.")
     lines: list[dict] = []
+    known: list[dict] = []
     loads: list[Load] = []
     for n, item in enumerate(request.items, 1):
         id = f"item{n}"
@@ -174,6 +180,8 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
                 c.confirm(f"{id}.unusual", "PRICE_UNUSUAL", price,
                           f"{name['zh']}：單價 {_show(price)} 和定價 {list_price} 差很多。沒有聽錯嗎？",
                           f"{name['en']}: the price {_show(price)} is far from the list price {list_price}. Is it right?")
+        if customer and product and not wrong_currency:
+            known.append({"id": id, "customer": customer, "product": product, "quantity": int(quantity) if quantity else None, "price": price})
         if product and quantity and price:
             load = load_of(product, int(quantity))
             loads.append(load)
@@ -185,7 +193,10 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
 
     # Freight: needs every quantity first, because the options show real costs
     freight = None
-    mode = answers.get("freight_mode") or request.freight_mode
+    modes = missed.freight_modes(message)
+    # The message must not name another way of shipping than the one the AI read.
+    clear_mode = not request.freight_mode or modes <= {request.freight_mode}
+    mode = answers.get("freight_mode") or (request.freight_mode if clear_mode else None)
     complete = customer and request.items and len(lines) == len(request.items)
     if complete:
         total_load = Load(sum(x.cartons for x in loads), sum(x.kg for x in loads), sum(x.cm3 for x in loads))
@@ -214,7 +225,7 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
     end = date_in(request.valid_words, today) if said(request.valid_words) else None
     if valid_days and valid_days <= MAX_VALID_DAYS:
         c.note("valid_days", valid_days, "typed by a person")
-    elif request.valid_days is None and not request.valid_words:
+    elif request.valid_days is None and not request.valid_words and not missed.speaks_of_validity(message):
         valid_days = Decimal(DEFAULT_VALID_DAYS)
         c.note("valid_days", valid_days, "company default")
     elif end and 0 < (end - today).days <= MAX_VALID_DAYS:
@@ -227,15 +238,23 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
     else:
         c.ask("valid_days", "VALID_NEEDED", "number", "報價有效幾天？", "How many days is the quotation valid?")
 
-    # Anything the quotation has no place for is shown, never dropped
-    for n, words in enumerate(request.other_requests, 1):
+    # Anything the quotation has no place for is shown, never dropped, even when the AI did not report it
+    for n, words in enumerate([*request.other_requests, *missed.orders(message, request)], 1):
         c.confirm(f"other{n}", "OTHER_REQUEST", words,
                   f"「{words}」不會寫進報價單，系統也不會照做。請自己處理，再繼續。",
                   f'"{words}" will not be in the quotation and the system will not do it. '
                   "Handle it yourself, then go on.", ("知道了，我自己處理", "OK, I will handle it"))
 
+    # A number nobody used may be a forgotten product. Ask last, because the answers above may explain it.
+    if not any(q.code in ("PRODUCT_UNCLEAR", "QTY_NEEDED", "PRICE_NEEDED", "ITEMS_MISSING", "VALID_NEEDED") for q in c.questions):
+        for n, words in enumerate(missed.figures(message, request), 1):
+            c.confirm(f"unused{n}", "NUMBER_NOT_USED", words,
+                      f"「{words}」裡有一個數字沒有用到。是不是漏了產品，或讀錯數量？",
+                      f'A number in "{words}" is not used. Is a product missing, or a quantity wrong?',
+                      ("沒有漏，不影響報價", "Nothing is missing, go on"))
+
     if c.questions:
-        return Result(c.questions, None)
+        return Result(c.questions, None, known)
 
     goods = sum(Decimal(x["amount"]) for x in lines)
     draft = {
@@ -252,4 +271,4 @@ def prepare(request: QuoteRequest, message: str, answers: dict[str, str],
         "lead_days": max(x["lead_days"] for x in lines),
         "trace": c.trace,
     }
-    return Result([], draft)
+    return Result([], draft, known)

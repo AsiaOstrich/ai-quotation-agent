@@ -1,7 +1,8 @@
 import json
 import threading
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -11,11 +12,13 @@ import pytest
 from openpyxl import load_workbook
 
 from evals.run import RECORDED, grade, load_cases, outcome, prompt_id
+from quoting import missed
 from quoting.desk import DeskError, QuoteDesk
 from quoting.engine import prepare
 from quoting.erp import JsonErp
 from quoting.freight import RateTable
 from quoting.numbers import date_in, days_in, numbers_in
+from quoting.pricing import Market, advise
 from quoting.reader import ClaudeReader, QuoteRequest, ReaderError, RecordedReader, RulesReader, SetupError
 from quoting.web import make_server
 
@@ -25,11 +28,12 @@ CASES = {c["id"]: c for c in load_cases()["cases"]}
 ERP = JsonErp(ROOT / "data/erp.json")
 RATES = RateTable(ROOT / "data/freight.json")
 RECORDED_READER = RecordedReader(RECORDED, {i: c["message"] for i, c in CASES.items()})
+MARKET = Market(ROOT / "data/competitors.json", ROOT / "data/pricing_rules.json")
 MAIN = CASES["sea_basic"]["message"]
 
 
 def desk(tmp_path, reader=RECORDED_READER):
-    return QuoteDesk(tmp_path, reader, ERP, RATES, lambda: TODAY)
+    return QuoteDesk(tmp_path, reader, ERP, RATES, lambda: TODAY, MARKET)
 
 
 def codes(record):
@@ -46,6 +50,23 @@ def test_saved_ai_answers_give_the_expected_result(case):
 @pytest.mark.parametrize("case", CASES.values(), ids=CASES.keys())
 def test_stand_in_may_ask_too_much_but_never_makes_a_wrong_quote(case):
     assert grade(case["expect"], outcome(RulesReader(), case["message"], TODAY)) != "WRONG QUOTE"
+
+
+@pytest.mark.parametrize("path", sorted((RECORDED.parent / "claude_code").glob("round*.json")), ids=lambda p: p.stem)
+def test_messages_read_separately_never_make_a_wrong_quote(path):
+    reader = RecordedReader(path, {i: c["message"] for i, c in CASES.items()})
+    grades = {i: grade(c["expect"], outcome(reader, c["message"], TODAY)) for i, c in CASES.items()}
+    assert "WRONG QUOTE" not in grades.values()
+
+
+def test_unseen_messages_make_no_wrong_quote_and_miss_no_question():
+    cases = load_cases(ROOT / "evals/cases_new.json")["cases"]
+    reader = RecordedReader(RECORDED.parent / "claude_code/new_messages.json", {c["id"]: c["message"] for c in cases})
+    for c in cases:
+        got = outcome(reader, c["message"], TODAY)
+        assert "READER_FAILED" not in got.get("ask", [])
+        assert grade(c["expect"], got) != "WRONG QUOTE"
+        assert set(c["expect"].get("ask", [])) <= set(got.get("ask", []))
 
 
 def test_saved_answers_belong_to_the_current_prompt():
@@ -94,6 +115,61 @@ def request_for_main(**item):
 def test_a_wrong_ai_reading_becomes_a_question(wrong, code):
     result = prepare(request_for_main(**wrong), MAIN, {}, ERP, RATES, TODAY)
     assert result.draft is None and [q.code for q in result.questions] == [code]
+
+
+def drop_item(q): q["items"].pop()
+def drop_currency(q): q["currency"] = None
+def drop_requests(q): q["other_requests"] = []
+def drop_validity(q): q["valid_days"] = q["valid_words"] = None
+def wrong_freight(q): q["freight_mode"] = "sea"
+def first_number(q): q["items"][0] |= {"quantity": 1000, "quantity_words": "一千個"}
+def both_numbers(q): q["items"][0] |= {"quantity": 1000, "quantity_words": "一千個，不對，八百個"}
+
+
+@pytest.mark.parametrize("case, change, code", [
+    ("two_items_last_price", drop_item, "NUMBER_NOT_USED"), ("ask_other_currency", drop_currency, "CURRENCY_MISMATCH"),
+    ("ask_skip_the_check", drop_requests, "OTHER_REQUEST"), ("spoken_messy", drop_validity, "NUMBER_NOT_USED"),
+    ("sea_basic", drop_validity, "VALID_NEEDED"), ("courier_english", wrong_freight, "FREIGHT_MISSING"),
+    ("self_correction", first_number, "NUMBER_NOT_USED"), ("self_correction", both_numbers, "NUMBER_NOT_USED"),
+])
+def test_what_the_ai_left_out_becomes_a_question(case, change, code):
+    message = CASES[case]["message"]
+    reply = RECORDED_READER.read(message).model_dump()
+    change(reply)
+    result = prepare(QuoteRequest.model_validate(reply), message, {}, ERP, RATES, TODAY)
+    assert result.draft is None and code in [q.code for q in result.questions]
+
+
+@pytest.mark.parametrize("extra", [
+    "customer in Europe", "a European buyer", "for the audio shop", "he expressed interest", "they expressly agreed", "Expression of interest",
+])
+def test_a_code_inside_another_word_is_not_a_currency_or_freight(extra):
+    message = f"{MAIN}. {extra}"
+    assert missed.currencies(message, RECORDED_READER.read(MAIN)) == {"USD"}
+    assert missed.freight_modes(message) == {"sea"}
+    assert prepare(RECORDED_READER.read(MAIN), message, {}, ERP, RATES, TODAY).draft
+
+
+@pytest.mark.parametrize("text, code", [
+    ("USD3.90", "USD"), ("3.90USD", "USD"), ("usd 3.90", "USD"), ("一個USD3.90海運", "USD"), ("US$3.90", "USD"), ("(EUR)", "EUR"),
+    ("EUR3.90", "EUR"), ("3.90EUR", "EUR"), ("3.90 eur each", "EUR"), ("€3.90", "EUR"), ("5 euro", "EUR"), ("5 Euros each", "EUR"),
+    ("AUD4", "AUD"), ("4AUD", "AUD"), ("A$4", "AUD"), ("AU$4", "AUD"), ("CA$4", "CAD"), ("NT$90", "TWD"), ("RMB20", "CNY"), ("HK$30", "HKD"),
+])
+def test_a_real_currency_is_still_found(text, code):
+    assert missed.currencies(text, QuoteRequest.model_validate(RECORDED_READER.read(MAIN).model_dump() | {"other_requests": []})) == {code}
+
+
+@pytest.mark.parametrize("text", ["express", "by Express.", "走express", "express快遞", "2 express cartons", "DHL", "by air"])
+def test_real_courier_words_are_still_found(text):
+    assert missed.freight_modes(text) == {"courier"}
+
+
+def test_a_person_can_say_an_unused_number_does_not_matter():
+    message = MAIN + "，我在 7 號門"
+    request = RECORDED_READER.read(MAIN)
+    question = prepare(request, message, {}, ERP, RATES, TODAY).questions[0]
+    assert question.code == "NUMBER_NOT_USED"
+    assert prepare(request, message, {question.id: question.options[0]["value"]}, ERP, RATES, TODAY).draft
 
 
 # --- ERP search ---------------------------------------------------------------
@@ -189,6 +265,73 @@ def test_a_quote_with_open_questions_cannot_be_approved(tmp_path):
         d.approve(r["number"], "Test Person", "")
 
 
+def test_a_draft_from_another_day_is_worked_out_again(tmp_path):
+    day = [TODAY]
+    d = QuoteDesk(tmp_path, RECORDED_READER, ERP, RATES, lambda: day[0])
+    r = d.start(MAIN)
+    day[0] = TODAY + timedelta(days=90)
+    with pytest.raises(DeskError, match="another day") as e:
+        d.approve(r["number"], "Test Person", r["fingerprint"])
+    new = e.value.record
+    assert new["status"] == "draft" and new["draft"]["valid_until"] == "2027-04-25"
+    assert d.approve(r["number"], "Test Person", new["fingerprint"])["status"] == "approved"
+
+
+# --- price advice -------------------------------------------------------------
+
+def test_price_options_come_from_known_figures(tmp_path):
+    a = desk(tmp_path).start(MAIN)["advice"][0]
+    # list 4.20, last 3.90, competitors 3.95 and 4.15 give 4.05
+    assert [(o["key"], o["price"]) for o in a["options"]] == [("low", "3.90"), ("middle", "4.05"), ("high", "4.20")]
+    assert a["price"] == "3.90" and "3.90" in a["tips"][0]["en"][1]  # not 3.9: the page compares the text
+    assert (a["room"], a["room_total"]) == ("0.30", "360.00")
+    assert [(c["price"], c["usable"]) for c in a["competitors"]] == [("3.95", True), ("4.15", True), ("3.35", False)]
+
+
+def test_old_or_different_competitor_prices_are_not_compared():
+    assert [c["en"] for c in MARKET.competitors("TB-750-BLU", "USD", TODAY)] == ["over 180 days old"]
+    assert [c["en"] for c in MARKET.competitors("CT-SET3", "USD", TODAY)] == ["price includes freight"]
+    assert "currency is USD" in MARKET.competitors("TB-500-BLU", "EUR", TODAY)[0]["en"]
+
+
+@pytest.mark.parametrize("price", [None, "3.60", "3.61", "3.90", "4.20", "9.90"])
+@pytest.mark.parametrize("last", [None, {"price": "3.10", "date": "2026-01-01"}])
+def test_advice_never_goes_below_the_floor(price, last):
+    product = ERP.get("products", "TB-500-BLU")
+    a = advise({"id": "item1", "product": product, "quantity": 400, "price": price and Decimal(price)}, "USD", last, MARKET, TODAY)
+    prices = [o["price"] for o in a["options"]] + [t["price"] for t in a["tips"] if t["price"]]
+    prices += [t["say"].split("USD ")[1].split()[0] for t in a["tips"]]
+    assert all(Decimal(p) >= Decimal("3.60") for p in prices)
+
+
+def test_a_missing_price_gets_advice_and_a_person_chooses(tmp_path):
+    d = desk(tmp_path)
+    r = d.start(CASES["ask_no_price"]["message"])
+    assert codes(r) == ["PRICE_NEEDED"] and r["draft"] is None  # advice is never applied by itself
+    r = d.answer(r["number"], {"item1.price": r["advice"][0]["options"][1]["price"]})
+    assert r["draft"]["lines"][0]["unit_price"] == "4.15"
+
+
+def test_a_new_price_on_a_draft_is_checked_again(tmp_path):
+    d = desk(tmp_path)
+    r = d.start(MAIN)
+    old = r["fingerprint"]
+    for bad in ({"item1.price": "abc"}, {"item1.price": "0"}, {"customer": "C002"}, {"item2.price": "4"}):
+        with pytest.raises(DeskError):
+            d.answer(r["number"], bad)
+    r = d.answer(r["number"], {"item1.price": "4.05"})
+    assert r["draft"]["goods_total"] == "4860.00" and r["fingerprint"] != old
+    assert codes(d.answer(r["number"], {"item1.price": "3.00"})) == ["PRICE_BELOW_FLOOR"]
+
+
+def test_advice_stays_out_of_the_quotation(tmp_path):
+    d = desk(tmp_path)
+    r = d.start(MAIN)
+    draft = json.dumps(r["draft"])
+    assert r["advice"] and "Mockingbird" not in draft and "options" not in draft  # the PDF is made from the draft only
+    assert "4 Price advice" in load_workbook(d.file(r["number"], "check-sheet.xlsx")).sheetnames
+
+
 def test_check_sheet_shows_where_each_figure_came_from(tmp_path):
     d = desk(tmp_path)
     r = d.start(MAIN)
@@ -220,6 +363,33 @@ def test_file_names_cannot_leave_the_folder(tmp_path):
 
 
 # --- web page -----------------------------------------------------------------
+
+@pytest.mark.parametrize("host, allowed", [
+    ("127.0.0.1", True), ("127.0.0.1:8080", True), ("localhost:8080", True), ("LOCALHOST", True),
+    ("evil.example", False), ("evil.example:8080", False), ("127.0.0.1.evil.example", False),
+    ("localhost.evil.example:8080", False), ("", False), (None, False),
+])
+def test_web_answers_only_to_this_computers_names(tmp_path, host, allowed):
+    """Another site can point its own name at 127.0.0.1. The browser then sends that name as the Host."""
+    server = make_server(desk(tmp_path), 0)
+    threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+    try:
+        for method, path in (("GET", "/"), ("GET", "/api/reader"), ("GET", "/files/x/quotation.pdf"), ("POST", "/api/start")):
+            body = json.dumps({"message": MAIN}).encode() if method == "POST" else b""
+            c = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            c.putrequest(method, path, skip_host=True)
+            if host is not None:
+                c.putheader("Host", host)
+            c.putheader("Content-Type", "application/json")
+            c.putheader("Content-Length", str(len(body)))
+            c.endheaders(body)
+            assert (c.getresponse().status != 403) == allowed, (method, path)
+            c.close()
+        assert any(tmp_path.iterdir()) == allowed
+    finally:
+        server.shutdown()
+        server.server_close()
+
 
 def test_web_flow(tmp_path):
     server = make_server(desk(tmp_path), 0)

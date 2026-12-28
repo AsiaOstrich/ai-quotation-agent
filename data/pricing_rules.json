@@ -1,0 +1,7 @@
+{
+  "note": "Fictional company rules. The owner decides these, not the AI. A bigger order may get up to this much off.",
+  "volume": [
+    {"moq_times": 5, "percent_off": "2"},
+    {"moq_times": 10, "percent_off": "4"}
+  ]
+}
