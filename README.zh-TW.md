@@ -69,7 +69,7 @@ $env:QUOTE_MODEL = "模型 ID"
 
 之後每則訊息會有少量 API 費用。只有訊息會送到 API，ERP 資料和價格不會。
 
-## 測試結果（2026-12-26）
+## 測試結果（2026-12-26 到 12-29）
 
 ```bash
 python -m pytest        # 全部測試
@@ -79,27 +79,29 @@ python -m evals.run --replies evals/claude_code/round1.json   # 每則分開讀�
 
 重新開啟終端機後，Mac 或 Linux 要先執行 `source .venv/bin/activate`。在 Windows 上，請把 `python` 換成 `.venv\Scripts\python`。
 
-已在 macOS 27.3（Apple M4、Python 3.15）照上面的步驟安裝並實際操作，也在 Windows 11（Python 3.14）照步驟安裝並實際操作中英文頁面，並在 Linux 用 Python 3.11 和 3.13 跑過測試。核對表已在 macOS 和 Windows 用 Excel 打開檢查過。所有系統都還沒測：透過 API 用真正的 AI 讀取。
+已在 macOS 27.3（Apple M4、Python 3.15）照上面的步驟安裝並實際操作，也在 Windows 11（Python 3.14）照步驟安裝並實際操作中英文頁面，並在 Linux 用 Python 3.11 和 3.13 跑過測試。核對表已在 macOS 和 Windows 用 Excel 打開檢查過。透過 Claude API 用真正的 AI 讀取，只在 macOS 上測過，Windows 和 Linux 還沒測。
 
 ### 沒看過的新訊息：最公平的成績
 
 另一個 AI 沒看過程式和舊題目，依商業規則出了 40 則新訊息。題目和預期結果先提交到 git，再跑第一次，之後程式沒有為它們修改。後來修正了幣別和快遞用字的誤判（例如把「Europe」當成歐元），用同一批存好的回答重新評分，每一則的結果都沒變。
 
-| 項目 | 第一次的結果 |
-|---|---|
-| 錯報 | 0 / 40 |
-| 該問的有問 | 16 / 16 |
-| 資訊完整，直接產出草稿 | 13 / 24 |
-| 完全符合預期 | 28 / 40 |
+| 項目 | 第一次，用 Claude Code（12-26） | 後來跑一輪，透過 Claude API（12-29） |
+|---|---|---|
+| 錯報 | 0 / 40 | 0 / 40 |
+| 該問的有問 | 16 / 16 | 16 / 16 |
+| 資訊完整，直接產出草稿 | 13 / 24 | 13 / 24 |
+| 完全符合預期 | 28 / 40 | 27 / 40 |
 
-意思是：**這 40 則沒有報錯，但資訊完整的訊息，大約一半會多問。** 12 則不符合的都是多問：
+意思是：**這 40 則沒有報錯，但資訊完整的訊息，大約一半會多問。** 第一次有 12 則不符合，都是多問：
 
 - 4 則是閒聊、清單編號或改掉的舊數量裡的數字，例如「分機 308」。這是漏讀檢查造成的：關掉它，是 32 / 40，同樣 0 則錯報。所以在這一批裡，它只增加了問題，沒有攔到錯誤。保留它，是因為報錯價比多問一句更貴。
 - 2 則是用箱數說數量，例如「20 箱，一箱 50 組」。
 - 1 則是英文日期「15 January 2027」。
 - 5 則是錯字、口語說法或不必要的提問，例如「漢保」「大的那支」。
 
-重跑評分：`python -m evals.run --cases evals/cases_new.json --replies evals/claude_code/new_messages.json`
+透過 API 的那一輪，不符合的是同樣 12 則，再加上 `ask_quantity_guess`：除了該問的數量，還多問了客戶是誰。只差 1 則，不足以判斷哪種方式比較好。
+
+第一次的結果可以重跑評分：`python -m evals.run --cases evals/cases_new.json --replies evals/claude_code/new_messages.json`
 
 ### 開發時用的 56 則訊息
 
@@ -108,18 +110,21 @@ python -m evals.run --replies evals/claude_code/round1.json   # 每則分開讀�
 | Claude Opus 5.6，每則訊息分開讀，第 1 輪 | 53 / 56 | 0 |
 | 同上，第 2 輪 | 54 / 56 | 0 |
 | 同上，第 3 輪 | 53 / 56 | 0 |
+| 同一個模型，透過 Claude API，只跑 1 輪（12-29） | 52 / 56 | 0 |
 | Claude 模型，同一次對話讀完全部（較早的測試） | 56 / 56 | 0 |
 | 替代程式，沒有 AI | 18 / 56 | 0 |
 
 前三輪用 Claude Code，每則訊息開一個全新的工作階段。AI 只拿到提示詞、欄位格式和那一則訊息，看不到預期結果。提示詞、報價程式和預期結果都沒有為了這次測試修改，讀錯也沒有重跑。
 
-不符合預期的都是**多問了問題**，沒有漏問：
+這三輪不符合預期的都是**多問了問題**，沒有漏問：
 
 | 測試訊息 | 發生幾輪 | 原因 |
 |---|---|---|
 | `ask_small_talk_and_end_date` | 3 / 3 | 把「一起出」當成額外交代 |
 | `ask_two_colours_one_phrase` | 3 / 3 | 把「Sea freight to Sydney」當成額外交代 |
 | `customer_by_city` | 2 / 3 | 產品名稱多抄了「一箱12個那個」，ERP 查不到 |
+
+透過 API 的那一輪，不符合的是另外 4 則，也都是多問：`ask_quantity_range`、`courier_with_cc`、`valid_until_a_date`、`no_punctuation_correction`。差一兩則，不足以判斷哪種方式比較好。
 
 看這些數字時請注意：
 
@@ -129,7 +134,7 @@ python -m evals.run --replies evals/claude_code/round1.json   # 每則分開讀�
   - 訊息有兩項產品，AI 把它們的數量或價格對調。每個數字都在訊息裡，程式看不出配錯產品。
   - AI 漏掉一項產品，而那項產品後面有「sorry」、「不是」這類字。程式會把前面的數字當成已更正的舊數字，可能不會問。
 - **漏讀檢查是在 3 輪之後加的。** 用同一批存好的回答重新評分，結果仍是 53、54、53，沒有變多問。檢查也是對照這 56 則調整的，新訊息的多問情況見上方。
-- **還沒實際連過 API。** 回答來自真正的 Claude 模型，提示詞相同，但沒有經過這份程式的 API 連線。Claude Code 還會附加少量環境資訊，輸出格式的處理方式也可能不同。API 的程式只用本機的假伺服器測過。要實測請執行 `python -m evals.run --reader claude`。
+- **API 只測過一次，而且只在 macOS 上。** 2026-12-29 兩組訊息各跑一輪，沒有重跑任何一則。這次的回答沒有存在這裡，所以不能像其他成績那樣重新評分。96 則合計約 1.02 美元，由帳戶餘額的前後差額算出。其他成績來自真正的 Claude 模型，提示詞相同，但用的是 Claude Code。它會附加少量環境資訊，輸出格式的處理方式也可能不同。要自己測請執行 `python -m evals.run --reader claude`，會產生費用。
 
 ## 售價建議怎麼來
 

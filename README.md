@@ -69,7 +69,7 @@ $env:QUOTE_MODEL = "your model ID"
 
 Each message then costs a small API fee. Only the message goes to the API. ERP data and prices do not.
 
-## Test results (26 December 2026)
+## Test results (26 to 29 December 2026)
 
 ```bash
 python -m pytest        # all tests
@@ -79,27 +79,29 @@ python -m evals.run --replies evals/claude_code/round1.json   # each message rea
 
 In a new terminal on Mac or Linux, run `source .venv/bin/activate` first. On Windows, write `.venv\Scripts\python` in place of `python`.
 
-Installed with the steps above and used by hand on macOS 27.3 (Apple M4, Python 3.15). Also installed with the steps above and used by hand on Windows 11 (Python 3.14), with the Chinese and English pages. The tests also ran on Linux with Python 3.11 and 3.13. The check sheet was opened in Excel on both macOS and Windows. Not tested on any system yet: reading with real AI through the API.
+Installed with the steps above and used by hand on macOS 27.3 (Apple M4, Python 3.15). Also installed with the steps above and used by hand on Windows 11 (Python 3.14), with the Chinese and English pages. The tests also ran on Linux with Python 3.11 and 3.13. The check sheet was opened in Excel on both macOS and Windows. Reading with real AI through the Claude API was tested on macOS only. It is not tested on Windows or Linux yet.
 
 ### New messages: the fairest result
 
 Another AI, which had not seen the program or the older messages, wrote 40 new messages from the business rules. The messages and expected results went into git before the first run. The program was not changed for them afterwards. A later fix stopped false currency and courier matches, such as "Europe" read as euro. Grading the same saved answers again gave the same result for every message.
 
-| | First run |
-|---|---|
-| Wrong quotes | 0 of 40 |
-| Needed questions asked | 16 of 16 |
-| Complete messages that went straight to a draft | 13 of 24 |
-| Exactly as expected | 28 of 40 |
+| | First run, with Claude Code (26 December) | One later run, through the Claude API (29 December) |
+|---|---|---|
+| Wrong quotes | 0 of 40 | 0 of 40 |
+| Needed questions asked | 16 of 16 | 16 of 16 |
+| Complete messages that went straight to a draft | 13 of 24 | 13 of 24 |
+| Exactly as expected | 28 of 40 | 27 of 40 |
 
-In short: **no wrong quote in these 40, but about half of the complete messages got an extra question.** All 12 misses were extra questions:
+In short: **no wrong quote in these 40, but about half of the complete messages got an extra question.** All 12 misses of the first run were extra questions:
 
 - 4 came from numbers in small talk, a numbered list, or an old quantity the boss had changed, such as "extension 308". The check for missed words caused these. Without it the result is 32 of 40, also with no wrong quote. So in this set it only added questions and caught no error. I keep it because a wrong price costs more than one more question.
 - 2 gave the quantity in cartons, such as "20 cartons of 50".
 - 1 was an English date, "15 January 2027".
 - 5 were typing mistakes, spoken wording, or a question that was not needed.
 
-Grade it again with `python -m evals.run --cases evals/cases_new.json --replies evals/claude_code/new_messages.json`
+The API run missed the same 12, and also `ask_quantity_guess`, where it asked about the customer as well as the quantity. A difference of one message is too small to say that one way is better.
+
+Grade the first run again with `python -m evals.run --cases evals/cases_new.json --replies evals/claude_code/new_messages.json`
 
 ### The 56 messages used during development
 
@@ -108,18 +110,21 @@ Grade it again with `python -m evals.run --cases evals/cases_new.json --replies 
 | Claude Opus 5.6, each message read separately, round 1 | 53 of 56 | 0 |
 | The same, round 2 | 54 of 56 | 0 |
 | The same, round 3 | 53 of 56 | 0 |
+| The same model through the Claude API, one round (29 December) | 52 of 56 | 0 |
 | Claude model, all messages in one session (earlier test) | 56 of 56 | 0 |
 | Stand-in without AI | 18 of 56 | 0 |
 
 The first three rounds used Claude Code, with a new session for each message. The AI got only the prompt, the answer format and that one message. It could not see the expected result. The prompt, the quotation code and the expected results were not changed for this test, and no wrong reading was tried again.
 
-Every miss was **an extra question**. No needed question was left out:
+Every miss in these three rounds was **an extra question**. No needed question was left out:
 
 | Test message | Rounds | Cause |
 |---|---|---|
 | `ask_small_talk_and_end_date` | 3 of 3 | Read "一起出" (ship together) as an extra request |
 | `ask_two_colours_one_phrase` | 3 of 3 | Read "Sea freight to Sydney" as an extra request |
 | `customer_by_city` | 2 of 3 | Copied a remark about cartons into the product name, so the ERP search found nothing |
+
+The API round had 4 other misses, also all extra questions: `ask_quantity_range`, `courier_with_cc`, `valid_until_a_date` and `no_punctuation_correction`. A difference of one or two messages is too small to say that one way is better.
 
 Please read these numbers with care:
 
@@ -129,7 +134,7 @@ Please read these numbers with care:
   - The message has two products, and the AI swaps their quantities or prices. Every number is in the message, so the code cannot see that it belongs to the other product.
   - The AI leaves out a product, and a word such as "sorry" or 「不是」 comes after it. The code takes the earlier numbers as corrected ones and may not ask.
 - **The check for missed words was added after the 3 rounds.** Grading the same saved answers again still gives 53, 54 and 53, with no more extra questions. I also adjusted the check with these 56 messages, and the new messages above show how often it asks too much.
-- **The live API connection is not tested.** The answers come from a real Claude model with the same prompt, but not through the API code here. Claude Code also adds a little information about its environment, and may handle the answer format differently. The API code is tested only with a fake local server. Run `python -m evals.run --reader claude` to test it.
+- **The API was tested once, on macOS only.** Each set ran for one round on 29 December 2026, and no message was tried again. The answers are not saved here, so you cannot grade them again without paying for a new run. The 96 messages cost about US$1.02 in total, worked out from the account balance before and after. The other results come from a real Claude model with the same prompt, but through Claude Code. That adds a little information about its environment, and may handle the answer format differently. To run it yourself, use `python -m evals.run --reader claude`. This costs money.
 
 ## Where the price advice comes from
 
